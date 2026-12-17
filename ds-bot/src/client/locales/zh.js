@@ -3991,5 +3991,17 @@ const HOST_ZH = {
   'Imported expert persona and instructions. You can customize the name or model before creating.': '已导入专家角色与提示词，创建前可自由修改名称或模型。',
   'Active IM channels in LobsterAI': 'LobsterAI 中已有运行中的 IM 渠道',
   'LobsterAI already runs IM connections for: {platforms}. Avoid reusing the same bot token or credentials here to prevent duplicate replies or disconnects.': 'LobsterAI 主应用当前已启用以下 IM 渠道：{platforms}。请勿在两端重复绑定同一个机器人凭证，以免消息重复回复或掉线。',
+  'My Files': '我的文件',
+  'Skills & Connectors': '套件 · 技能 · 连接器',
+  'Experts Plaza': '专家广场',
+  'Desktop companion': '桌面伴侣',
+  'Browse Experts Plaza': '去专家广场挑选',
+  'My Credits': '我的额度',
+  'Switch enterprise': '切换企业',
+  'Team admin console': '团队管理后台',
+  'Purchase plan': '购买套餐',
+  'Usage overview': '用量概览',
+  'Feedback': '意见反馈',
+  'Sign in': '登录',
 }
 Object.assign(ZH, HOST_ZH)

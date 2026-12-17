@@ -2,6 +2,7 @@
 // never imports bot-settings.js (and Settings/Appearance/Model modules) just for `Switch`.
 import { useEffect, useRef, useState } from 'react'
 import { localeKey } from './i18n.js'
+import { parseOpenSettingsPayload, setLobsterSettingsPaneMode } from './lobster-embed.js'
 import { NOTIFY_KEY, badgeOf, noticeText, notificationRows, notifyKind, readNotifyPrefs, writeNotifyPrefs } from './notify.js'
 import { botRecentOrderKey, cachedTrayBotIcon, ensureTrayBotIcon, selectTrayBots, trayIconKey, trayLabels, workSummaryKey } from './tray-status.js'
 
@@ -71,7 +72,15 @@ export function NotificationWatcher({ useSessions, useSessionStatus, useRoster, 
       actionsRef.current?.closeMemory?.()
       actionsRef.current?.openSession?.(sessionId)
     })
-    const offSettings = shell?.onOpenSettings?.(() => { actionsRef.current?.openSettings?.('overview') })
+    const offSettings = shell?.onOpenSettings?.((raw) => {
+      const parsed = parseOpenSettingsPayload(raw)
+      setLobsterSettingsPaneMode(parsed.paneOnly)
+      if (parsed.close) {
+        actionsRef.current?.closeSettings?.()
+        return
+      }
+      actionsRef.current?.openSettings?.(parsed.page)
+    })
     return () => {
       if (typeof offSession === 'function') offSession()
       if (typeof offSettings === 'function') offSettings()

@@ -4041,7 +4041,19 @@ var init_zh = __esm({
       "Import from LobsterAI experts": "从 LobsterAI 专家导入",
       "Imported expert persona and instructions. You can customize the name or model before creating.": "已导入专家角色与提示词，创建前可自由修改名称或模型。",
       "Active IM channels in LobsterAI": "LobsterAI 中已有运行中的 IM 渠道",
-      "LobsterAI already runs IM connections for: {platforms}. Avoid reusing the same bot token or credentials here to prevent duplicate replies or disconnects.": "LobsterAI 主应用当前已启用以下 IM 渠道：{platforms}。请勿在两端重复绑定同一个机器人凭证，以免消息重复回复或掉线。"
+      "LobsterAI already runs IM connections for: {platforms}. Avoid reusing the same bot token or credentials here to prevent duplicate replies or disconnects.": "LobsterAI 主应用当前已启用以下 IM 渠道：{platforms}。请勿在两端重复绑定同一个机器人凭证，以免消息重复回复或掉线。",
+      "My Files": "我的文件",
+      "Skills & Connectors": "套件 · 技能 · 连接器",
+      "Experts Plaza": "专家广场",
+      "Desktop companion": "桌面伴侣",
+      "Browse Experts Plaza": "去专家广场挑选",
+      "My Credits": "我的额度",
+      "Switch enterprise": "切换企业",
+      "Team admin console": "团队管理后台",
+      "Purchase plan": "购买套餐",
+      "Usage overview": "用量概览",
+      "Feedback": "意见反馈",
+      "Sign in": "登录"
     };
     Object.assign(ZH, HOST_ZH);
   }
@@ -49859,6 +49871,158 @@ function orderedTeamEntries(roster, updatedAtOf) {
   }, { sections: roster.sections });
 }
 
+// src/client/lobster-embed.js
+var DEFAULT_LOBSTER_UI_CONFIG = Object.freeze({
+  hideWindowFrameChrome: true,
+  hideClassicMode: true,
+  hideStandaloneUpdater: true,
+  hideAccountLogin: true,
+  hideSponsors: true,
+  syncHostAppearance: true,
+  brandName: "Bot Team",
+  customCssVars: Object.freeze({}),
+  hiddenSettingsPages: Object.freeze(["account", "deepseek-services", "im"])
+});
+function getLobsterBridge(scope = globalThis) {
+  const lobster = scope?.dsBotApp?.lobster;
+  if (lobster && typeof lobster === "object" && lobster.embedded === true) {
+    return lobster;
+  }
+  return null;
+}
+function isLobsterEmbedded(scope = globalThis) {
+  return getLobsterBridge(scope) !== null;
+}
+function normalizeLobsterUiConfig(raw, embedded = true) {
+  if (!embedded) {
+    return {
+      embedded: false,
+      hideWindowFrameChrome: false,
+      hideClassicMode: false,
+      hideStandaloneUpdater: false,
+      hideAccountLogin: false,
+      hideSponsors: false,
+      syncHostAppearance: false,
+      brandName: "DS Bot",
+      customCssVars: {},
+      hiddenSettingsPages: []
+    };
+  }
+  const input = raw && typeof raw === "object" ? raw : {};
+  const customCssVars = {};
+  if (input.customCssVars && typeof input.customCssVars === "object") {
+    for (const [key, value] of Object.entries(input.customCssVars)) {
+      if (key.startsWith("--") && typeof value === "string" && value.trim() !== "") {
+        customCssVars[key] = value.trim();
+      }
+    }
+  }
+  const hiddenSettingsPages = Array.isArray(input.hiddenSettingsPages) ? input.hiddenSettingsPages.filter((item) => typeof item === "string" && item.trim() !== "") : [...DEFAULT_LOBSTER_UI_CONFIG.hiddenSettingsPages];
+  return {
+    embedded: true,
+    hideWindowFrameChrome: input.hideWindowFrameChrome !== false,
+    hideClassicMode: input.hideClassicMode !== false,
+    hideStandaloneUpdater: input.hideStandaloneUpdater !== false,
+    hideAccountLogin: input.hideAccountLogin !== false,
+    hideSponsors: input.hideSponsors !== false,
+    syncHostAppearance: input.syncHostAppearance !== false,
+    brandName: typeof input.brandName === "string" && input.brandName.trim() !== "" ? input.brandName.trim() : DEFAULT_LOBSTER_UI_CONFIG.brandName,
+    customCssVars,
+    hiddenSettingsPages
+  };
+}
+function readSyncLobsterUiConfig(scope = globalThis) {
+  const bridge3 = getLobsterBridge(scope);
+  if (!bridge3) return normalizeLobsterUiConfig(null, false);
+  const raw = bridge3.uiConfig && typeof bridge3.uiConfig === "object" ? bridge3.uiConfig : null;
+  return normalizeLobsterUiConfig(raw, true);
+}
+function mapHostThemeToDsBot(theme) {
+  if (theme === "dark") return "dark";
+  if (theme === "light") return "light";
+  return void 0;
+}
+function mapHostLanguageToDsBot(lang) {
+  if (typeof lang !== "string") return null;
+  const lower = lang.trim().toLowerCase();
+  if (!lower) return null;
+  if (lower === "zh-tw" || lower === "zh-hk" || lower === "zh-mo" || lower.startsWith("zh-hant")) return "zh-TW";
+  if (lower.startsWith("zh")) return "zh";
+  if (lower.startsWith("en")) return "en";
+  if (lower.startsWith("ja")) return "ja";
+  if (lower.startsWith("ko")) return "ko";
+  if (lower.startsWith("es")) return "es";
+  if (lower.startsWith("fr")) return "fr";
+  if (lower.startsWith("de")) return "de";
+  return null;
+}
+function applyLobsterCssVars(root, cssVars) {
+  if (!root?.style || !cssVars || typeof cssVars !== "object") return () => {
+  };
+  const applied = [];
+  for (const [key, value] of Object.entries(cssVars)) {
+    if (!key.startsWith("--") || typeof value !== "string") continue;
+    root.style.setProperty(key, value);
+    applied.push(key);
+  }
+  return () => {
+    for (const key of applied) {
+      root.style.removeProperty(key);
+    }
+  };
+}
+function resolveAbsoluteFilePath(root, relativePath) {
+  const cleanRel = String(relativePath ?? "").trim();
+  if (!cleanRel) return "";
+  if (cleanRel.startsWith("/") || /^[A-Za-z]:[\\/]/u.test(cleanRel)) return cleanRel;
+  const cleanRoot = String(root ?? "").trim().replace(/[\\/]+$/u, "");
+  if (!cleanRoot) return cleanRel;
+  const sep = cleanRoot.includes("\\") && !cleanRoot.includes("/") ? "\\" : "/";
+  return `${cleanRoot}${sep}${cleanRel.replace(/^[\\/]+/u, "")}`;
+}
+function setLobsterSettingsPaneMode(enabled, doc = globalThis?.document) {
+  const root = doc?.documentElement;
+  if (!root?.dataset) return false;
+  if (enabled) {
+    root.dataset.lobsterSettingsPane = "true";
+    return true;
+  }
+  delete root.dataset.lobsterSettingsPane;
+  return false;
+}
+function isLobsterSettingsPaneMode(doc = globalThis?.document) {
+  return doc?.documentElement?.dataset?.lobsterSettingsPane === "true";
+}
+function parseOpenSettingsPayload(raw) {
+  if (raw && typeof raw === "object") {
+    const paneOnly = raw.paneOnly === true;
+    if (raw.page === null || raw.page === "") {
+      return { close: true, page: null, paneOnly };
+    }
+    const page2 = typeof raw.page === "string" && raw.page.trim() !== "" ? raw.page.trim() : "bots";
+    return { close: false, page: page2, paneOnly };
+  }
+  const page = typeof raw === "string" && raw.trim() !== "" ? raw.trim() : "overview";
+  return { close: false, page, paneOnly: false };
+}
+function normalizeAccountSnapshot(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const enterprises = Array.isArray(raw.enterprises) ? raw.enterprises.filter((item) => item && typeof item === "object" && typeof item.id === "string" && typeof item.name === "string").map((item) => ({ id: item.id, name: item.name, active: item.active === true })) : [];
+  return {
+    isLoggedIn: raw.isLoggedIn === true,
+    displayName: typeof raw.displayName === "string" ? raw.displayName.trim() : "",
+    avatarUrl: typeof raw.avatarUrl === "string" && raw.avatarUrl.trim() !== "" ? raw.avatarUrl.trim() : "",
+    enterpriseName: typeof raw.enterpriseName === "string" ? raw.enterpriseName.trim() : "",
+    roleLabel: typeof raw.roleLabel === "string" ? raw.roleLabel.trim() : "",
+    creditsLabel: typeof raw.creditsLabel === "string" ? raw.creditsLabel.trim() : "",
+    canSwitchEnterprise: raw.canSwitchEnterprise === true && enterprises.length > 0,
+    canOpenAdminConsole: raw.canOpenAdminConsole === true,
+    canPurchasePlan: raw.canPurchasePlan === true,
+    canOpenUsage: raw.canOpenUsage !== false,
+    enterprises
+  };
+}
+
 // src/shared/agent-logos.js
 var AGENT_LOGOS = {
   "claude-code": {
@@ -82382,12 +82546,19 @@ function TeamSidebar(props) {
     document.addEventListener("keydown", onKey, true);
     return () => document.removeEventListener("keydown", onKey, true);
   }, []);
+  const lobsterBridge = getLobsterBridge();
+  const showMyFiles = Boolean(lobsterBridge && typeof lobsterBridge.openPanel === "function");
+  const openMyFiles = () => {
+    void Promise.resolve(lobsterBridge?.openPanel?.("library")).catch(() => {
+    });
+  };
   const top = wideContent ? (0, import_react67.createElement)(
     "div",
     { className: "bt-side-top" },
     (0, import_react67.createElement)("span", { className: "bt-brand" }, (0, import_react67.createElement)(BrandName)),
     (0, import_react67.createElement)(UpdateButton, { useUpdate: props.useUpdate, actions }),
     (0, import_react67.createElement)("button", { type: "button", className: "bt-round", "aria-label": t("Search"), title: t("Search"), onClick: () => actions.openPalette() }, (0, import_react67.createElement)(SearchIcon)),
+    showMyFiles ? (0, import_react67.createElement)("button", { type: "button", className: "bt-round", "aria-label": t("My Files"), title: t("My Files"), onClick: openMyFiles }, (0, import_react67.createElement)(FolderIcon)) : null,
     (0, import_react67.createElement)(InboxEntry, { roster, open: inboxOpen, actions: rowActions }),
     (0, import_react67.createElement)("button", { type: "button", className: "bt-round", "aria-label": t("New…"), title: t("New…"), onClick: () => actions.openNewChat("new") }, (0, import_react67.createElement)(PlusIcon)),
     (0, import_react67.createElement)("button", { type: "button", className: "bt-round bt-side-collapse", "aria-label": t("Collapse sidebar"), title: t("Collapse sidebar"), onClick: onToggle }, (0, import_react67.createElement)(SidebarIcon))
@@ -82399,11 +82570,20 @@ function TeamSidebar(props) {
     main ? (0, import_react67.createElement)(BotRow, { ...rowProps, bot: main, marked: markedUnread[main.id] === true }) : roster.ready ? null : bootFailed ? (0, import_react67.createElement)(BootFailed, { actions }) : (0, import_react67.createElement)("div", { className: "bt-hint" }, t("Setting up your Main Bot…")),
     (0, import_react67.createElement)("span", { className: "bt-rail-sep", "aria-hidden": true })
   );
-  const foot = wideContent ? (0, import_react67.createElement)("div", { className: "bt-leftcol-foot" }, (0, import_react67.createElement)(AccountLauncher, { seat: false, roster, actions }), (0, import_react67.createElement)(PluginsButton, { actions }), props.renderFooterActions?.(wideContent)) : (0, import_react67.createElement)(
+  const foot = wideContent ? (0, import_react67.createElement)(
+    "div",
+    { className: "bt-leftcol-foot" },
+    lobsterBridge ? (0, import_react67.createElement)(LobsterAccountLauncher, null) : null,
+    (0, import_react67.createElement)(AccountLauncher, { seat: false, roster, actions }),
+    (0, import_react67.createElement)(PluginsButton, { actions }),
+    props.renderFooterActions?.(wideContent)
+  ) : (0, import_react67.createElement)(
     "div",
     { className: "bt-leftcol-foot bt-leftcol-foot-rail" },
+    showMyFiles ? (0, import_react67.createElement)("button", { type: "button", className: "bt-round", "aria-label": t("My Files"), title: t("My Files"), onClick: openMyFiles }, (0, import_react67.createElement)(FolderIcon)) : null,
     (0, import_react67.createElement)(InboxEntry, { roster, open: inboxOpen, rail: true, actions: rowActions }),
     (0, import_react67.createElement)("button", { type: "button", className: "bt-round", "aria-label": t("New…"), title: t("New…"), onClick: () => actions.openNewChat("new") }, (0, import_react67.createElement)(PlusIcon)),
+    lobsterBridge ? (0, import_react67.createElement)(LobsterAccountLauncher, null) : null,
     (0, import_react67.createElement)(AccountLauncher, { seat: false, roster, actions }),
     (0, import_react67.createElement)(PluginsButton, { actions }),
     props.renderFooterActions?.(wideContent)
@@ -82721,8 +82901,18 @@ function AccountLauncher({ seat = true, settingsOpen, openSettings: seatOpenSett
     setSignOutError("");
     setBusy(false);
   }, [open]);
+  const lobsterBridge = getLobsterBridge();
+  const lobsterConfig = readSyncLobsterUiConfig();
   const openModels = actions.openModels;
-  const groups = [
+  const groups = lobsterConfig.embedded ? [
+    [
+      typeof lobsterBridge?.openPanel === "function" ? [t("Skills & Connectors"), PlugIcon, () => lobsterBridge.openPanel("skillsAndConnectors")] : null,
+      typeof lobsterBridge?.openPanel === "function" ? [t("Experts Plaza"), CompassIcon, () => lobsterBridge.openPanel("experts")] : null,
+      [t("Scheduled tasks"), ClockIcon, () => typeof lobsterBridge?.openLobsterSettings === "function" ? lobsterBridge.openLobsterSettings("dsBotSchedules") : actions.openSettings("schedules")],
+      typeof lobsterBridge?.openLobsterSettings === "function" ? [t("Desktop companion"), MonitorIcon, () => lobsterBridge.openLobsterSettings("desktopCompanion")] : null,
+      [t("Settings"), GearIcon, () => typeof lobsterBridge?.openLobsterSettings === "function" ? lobsterBridge.openLobsterSettings("general") : actions.openSettings("bots")]
+    ].filter(Boolean)
+  ].filter((group) => group.length > 0) : [
     [
       [t("Usage"), GaugeIcon, () => actions.openSettings("usage")],
       openModels ? [t("Models and API keys"), SlidersIcon, () => openModels()] : null,
@@ -82730,15 +82920,17 @@ function AccountLauncher({ seat = true, settingsOpen, openSettings: seatOpenSett
       [t("Scheduled tasks"), ClockIcon, () => typeof actions.selectPanel === "function" ? actions.selectPanel("schedules") : actions.openSettings("schedules")],
       [t("Settings"), GearIcon, () => actions.openSettings("overview")]
     ].filter(Boolean),
-    typeof actions.setSurface === "function" ? [[t("Classic Agent mode"), SwitchIcon, () => actions.setSurface("agent")]] : null
+    !lobsterConfig.hideClassicMode && typeof actions.setSurface === "function" ? [[t("Classic Agent mode"), SwitchIcon, () => actions.setSurface("agent")]] : null
   ].filter(Boolean);
-  if (hasCloudAuth) {
-    if (cloudSignedIn) groups.push([[t("Sign out"), SignOutIcon, askCloudSignOut, cloudLabel || void 0, true]]);
-    else if (typeof actions.openSettings === "function") groups.push([[t("Sign in to DS Bot"), SignInIcon, () => actions.openSettings("account")]]);
-  } else if (signedIn) {
-    groups.push([[accountT("signOut"), SignOutIcon, askSignOut, void 0, true]]);
-  } else if (signedOut) {
-    groups.push([[t("Sign in to DeepSeek"), SignInIcon, () => actions.signIn()]]);
+  if (!lobsterConfig.embedded && !lobsterConfig.hideAccountLogin) {
+    if (hasCloudAuth) {
+      if (cloudSignedIn) groups.push([[t("Sign out"), SignOutIcon, askCloudSignOut, cloudLabel || void 0, true]]);
+      else if (typeof actions.openSettings === "function") groups.push([[t("Sign in to DS Bot"), SignInIcon, () => actions.openSettings("account")]]);
+    } else if (signedIn) {
+      groups.push([[accountT("signOut"), SignOutIcon, askSignOut, void 0, true]]);
+    } else if (signedOut) {
+      groups.push([[t("Sign in to DeepSeek"), SignInIcon, () => actions.signIn()]]);
+    }
   }
   const confirmLabel = confirm === "cloud" ? t("Sign out") : accountT("signOut");
   const confirmText = confirm === "cloud" ? t("Sign out of your DS Bot account?") : accountT(confirm === "running" ? "signOutRunningDescription" : confirm === "unknown" ? "signOutUnknownDescription" : "signOutDescription");
@@ -82931,8 +83123,198 @@ function useLandOnMainBot(roster, useSessions, actions) {
     return () => clearTimeout(timer3);
   }, [plan.key, canLand, canOpenSession]);
 }
+function LobsterAccountLauncher() {
+  const bridge3 = getLobsterBridge();
+  const [account, setAccount] = (0, import_react67.useState)(null);
+  const [open, setOpen] = (0, import_react67.useState)(false);
+  const [switching, setSwitching] = (0, import_react67.useState)(false);
+  const [box, setBox] = (0, import_react67.useState)(null);
+  const button = (0, import_react67.useRef)(null);
+  const menuRef = (0, import_react67.useRef)(null);
+  const tick = useViewport(open);
+  (0, import_react67.useEffect)(() => {
+    if (!bridge3) return void 0;
+    let active = true;
+    const apply2 = (raw) => {
+      if (!active) return;
+      setAccount(normalizeAccountSnapshot(raw));
+    };
+    if (typeof bridge3.getAccountSnapshot === "function") {
+      void Promise.resolve(bridge3.getAccountSnapshot()).then(apply2).catch(() => {
+      });
+    }
+    const off = typeof bridge3.onAccountChanged === "function" ? bridge3.onAccountChanged(apply2) : null;
+    return () => {
+      active = false;
+      if (typeof off === "function") off();
+    };
+  }, [bridge3]);
+  useEscape(() => {
+    setOpen(false);
+    setSwitching(false);
+    button.current?.focus();
+  }, open, { priority: ESCAPE_PRIORITY.MENU });
+  (0, import_react67.useEffect)(() => {
+    if (!open) {
+      setSwitching(false);
+      return void 0;
+    }
+    const onDown = (event) => {
+      if (event.target instanceof Element && (event.target.closest(".bt-lobster-account-menu") || button.current?.contains(event.target))) return;
+      setOpen(false);
+    };
+    window.addEventListener("mousedown", onDown);
+    return () => {
+      window.removeEventListener("mousedown", onDown);
+    };
+  }, [open]);
+  const anchor = () => {
+    const rect = button.current?.getBoundingClientRect();
+    if (rect) setBox({ left: rect.left, bottom: viewBottom() - rect.top + 6 });
+  };
+  (0, import_react67.useLayoutEffect)(() => {
+    if (open) anchor();
+  }, [open, tick]);
+  if (!bridge3) return null;
+  const invoke = (action, enterpriseId) => {
+    setOpen(false);
+    setSwitching(false);
+    void Promise.resolve(bridge3.invokeAccountAction?.({ action, ...enterpriseId ? { enterpriseId } : {} })).catch(() => {
+    });
+  };
+  const label = account?.isLoggedIn ? account.enterpriseName || account.displayName || t("Account") : t("Sign in");
+  const initial = (account?.displayName || account?.enterpriseName || "U").slice(0, 1).toUpperCase();
+  return (0, import_react67.createElement)(
+    import_react67.Fragment,
+    null,
+    (0, import_react67.createElement)(
+      "button",
+      {
+        ref: button,
+        type: "button",
+        className: "bt-account bt-lobster-account-btn",
+        "aria-label": label,
+        title: label,
+        "aria-haspopup": "menu",
+        "aria-expanded": open,
+        onClick: () => {
+          if (!open) anchor();
+          setOpen((value) => !value);
+        }
+      },
+      account?.avatarUrl ? (0, import_react67.createElement)("img", { className: "bt-lobster-account-ava", src: account.avatarUrl, alt: "" }) : (0, import_react67.createElement)("span", { className: "bt-you bt-lobster-account-initial", "aria-hidden": true }, account?.isLoggedIn ? initial : (0, import_react67.createElement)(PersonIcon))
+    ),
+    open && box ? (0, import_react_dom15.createPortal)((0, import_react67.createElement)(
+      "div",
+      {
+        ref: menuRef,
+        className: "bt-menu bt-menu-up bt-account-menu bt-lobster-account-menu",
+        role: "menu",
+        "aria-label": t("Account"),
+        style: box
+      },
+      account?.isLoggedIn ? (0, import_react67.createElement)(
+        import_react67.Fragment,
+        null,
+        (0, import_react67.createElement)(
+          "div",
+          { className: "bt-lobster-account-head" },
+          account.avatarUrl ? (0, import_react67.createElement)("img", { className: "bt-lobster-account-head-ava", src: account.avatarUrl, alt: "" }) : (0, import_react67.createElement)("span", { className: "bt-lobster-account-head-ava bt-lobster-account-initial" }, initial),
+          (0, import_react67.createElement)(
+            "div",
+            { className: "bt-lobster-account-meta" },
+            (0, import_react67.createElement)("div", { className: "bt-lobster-account-org" }, account.enterpriseName || account.displayName || t("Account")),
+            (0, import_react67.createElement)(
+              "div",
+              { className: "bt-lobster-account-sub" },
+              account.enterpriseName && account.displayName ? (0, import_react67.createElement)("span", null, account.displayName) : null,
+              account.roleLabel ? (0, import_react67.createElement)("span", { className: "bt-lobster-role-pill" }, account.roleLabel) : null
+            )
+          )
+        ),
+        account.creditsLabel ? (0, import_react67.createElement)(
+          "div",
+          { className: "bt-lobster-credits-row" },
+          (0, import_react67.createElement)("span", { className: "bt-lobster-credits-key" }, t("My Credits")),
+          (0, import_react67.createElement)("span", { className: "bt-lobster-credits-val" }, account.creditsLabel)
+        ) : null,
+        (0, import_react67.createElement)("div", { className: "bt-menu-sep", role: "separator" }),
+        account.canSwitchEnterprise ? (0, import_react67.createElement)(
+          import_react67.Fragment,
+          null,
+          (0, import_react67.createElement)(
+            "button",
+            { type: "button", role: "menuitem", onClick: () => setSwitching((v) => !v) },
+            (0, import_react67.createElement)(SwitchIcon),
+            (0, import_react67.createElement)("span", { className: "bt-menu-label" }, t("Switch enterprise")),
+            (0, import_react67.createElement)(ChevronRightIcon)
+          ),
+          switching ? (0, import_react67.createElement)(
+            "div",
+            { className: "bt-lobster-ent-list" },
+            account.enterprises.map((ent) => (0, import_react67.createElement)("button", {
+              key: ent.id,
+              type: "button",
+              role: "menuitem",
+              className: ent.active ? "bt-lobster-ent-active" : void 0,
+              disabled: ent.active,
+              onClick: () => invoke("switchEnterprise", ent.id)
+            }, (0, import_react67.createElement)("span", { className: "bt-menu-label" }, ent.name), ent.active ? (0, import_react67.createElement)("span", { className: "bt-menu-hint" }, "✓") : null))
+          ) : null
+        ) : null,
+        account.canOpenAdminConsole ? (0, import_react67.createElement)(
+          "button",
+          { type: "button", role: "menuitem", onClick: () => invoke("openAdminConsole") },
+          (0, import_react67.createElement)(SlidersIcon),
+          (0, import_react67.createElement)("span", { className: "bt-menu-label" }, t("Team admin console")),
+          (0, import_react67.createElement)(ChevronRightIcon)
+        ) : null,
+        account.canPurchasePlan ? (0, import_react67.createElement)(
+          "button",
+          { type: "button", role: "menuitem", onClick: () => invoke("purchasePlan") },
+          (0, import_react67.createElement)(CloudDownloadIcon),
+          (0, import_react67.createElement)("span", { className: "bt-menu-label" }, t("Purchase plan"))
+        ) : null,
+        account.canOpenUsage ? (0, import_react67.createElement)(
+          "button",
+          { type: "button", role: "menuitem", onClick: () => invoke("openUsage") },
+          (0, import_react67.createElement)(GaugeIcon),
+          (0, import_react67.createElement)("span", { className: "bt-menu-label" }, t("Usage overview"))
+        ) : null,
+        (0, import_react67.createElement)("div", { className: "bt-menu-sep", role: "separator" }),
+        (0, import_react67.createElement)(
+          "button",
+          { type: "button", role: "menuitem", onClick: () => invoke("openFeedback") },
+          (0, import_react67.createElement)(CompassIcon),
+          (0, import_react67.createElement)("span", { className: "bt-menu-label" }, t("Feedback"))
+        ),
+        (0, import_react67.createElement)(
+          "button",
+          { type: "button", role: "menuitem", onClick: () => invoke("logout") },
+          (0, import_react67.createElement)(SignOutIcon),
+          (0, import_react67.createElement)("span", { className: "bt-menu-label" }, t("Sign out"))
+        )
+      ) : (0, import_react67.createElement)(
+        import_react67.Fragment,
+        null,
+        (0, import_react67.createElement)(
+          "button",
+          { type: "button", role: "menuitem", onClick: () => invoke("login") },
+          (0, import_react67.createElement)(SignInIcon),
+          (0, import_react67.createElement)("span", { className: "bt-menu-label" }, t("Sign in"))
+        ),
+        (0, import_react67.createElement)(
+          "button",
+          { type: "button", role: "menuitem", onClick: () => invoke("openFeedback") },
+          (0, import_react67.createElement)(CompassIcon),
+          (0, import_react67.createElement)("span", { className: "bt-menu-label" }, t("Feedback"))
+        )
+      )
+    ), document.body) : null
+  );
+}
 function PluginsButton({ actions }) {
-  if (!actions.hasPlugins?.()) return null;
+  if (isLobsterEmbedded() || !actions.hasPlugins?.()) return null;
   return (0, import_react67.createElement)(
     "button",
     { type: "button", className: "bt-account", "aria-label": t("Plugins"), title: t("Plugins"), onClick: () => actions.openPlugins() },
@@ -85968,116 +86350,6 @@ function UsageQuotasCard() {
       ))
     )
   );
-}
-
-// src/client/lobster-embed.js
-var DEFAULT_LOBSTER_UI_CONFIG = Object.freeze({
-  hideWindowFrameChrome: true,
-  hideClassicMode: true,
-  hideStandaloneUpdater: true,
-  hideAccountLogin: true,
-  hideSponsors: true,
-  syncHostAppearance: true,
-  brandName: "Bot Team",
-  customCssVars: Object.freeze({}),
-  hiddenSettingsPages: Object.freeze(["account", "deepseek-services"])
-});
-function getLobsterBridge(scope = globalThis) {
-  const lobster = scope?.dsBotApp?.lobster;
-  if (lobster && typeof lobster === "object" && lobster.embedded === true) {
-    return lobster;
-  }
-  return null;
-}
-function isLobsterEmbedded(scope = globalThis) {
-  return getLobsterBridge(scope) !== null;
-}
-function normalizeLobsterUiConfig(raw, embedded = true) {
-  if (!embedded) {
-    return {
-      embedded: false,
-      hideWindowFrameChrome: false,
-      hideClassicMode: false,
-      hideStandaloneUpdater: false,
-      hideAccountLogin: false,
-      hideSponsors: false,
-      syncHostAppearance: false,
-      brandName: "DS Bot",
-      customCssVars: {},
-      hiddenSettingsPages: []
-    };
-  }
-  const input = raw && typeof raw === "object" ? raw : {};
-  const customCssVars = {};
-  if (input.customCssVars && typeof input.customCssVars === "object") {
-    for (const [key, value] of Object.entries(input.customCssVars)) {
-      if (key.startsWith("--") && typeof value === "string" && value.trim() !== "") {
-        customCssVars[key] = value.trim();
-      }
-    }
-  }
-  const hiddenSettingsPages = Array.isArray(input.hiddenSettingsPages) ? input.hiddenSettingsPages.filter((item) => typeof item === "string" && item.trim() !== "") : [...DEFAULT_LOBSTER_UI_CONFIG.hiddenSettingsPages];
-  return {
-    embedded: true,
-    hideWindowFrameChrome: input.hideWindowFrameChrome !== false,
-    hideClassicMode: input.hideClassicMode !== false,
-    hideStandaloneUpdater: input.hideStandaloneUpdater !== false,
-    hideAccountLogin: input.hideAccountLogin !== false,
-    hideSponsors: input.hideSponsors !== false,
-    syncHostAppearance: input.syncHostAppearance !== false,
-    brandName: typeof input.brandName === "string" && input.brandName.trim() !== "" ? input.brandName.trim() : DEFAULT_LOBSTER_UI_CONFIG.brandName,
-    customCssVars,
-    hiddenSettingsPages
-  };
-}
-function readSyncLobsterUiConfig(scope = globalThis) {
-  const bridge3 = getLobsterBridge(scope);
-  if (!bridge3) return normalizeLobsterUiConfig(null, false);
-  const raw = bridge3.uiConfig && typeof bridge3.uiConfig === "object" ? bridge3.uiConfig : null;
-  return normalizeLobsterUiConfig(raw, true);
-}
-function mapHostThemeToDsBot(theme) {
-  if (theme === "dark") return "dark";
-  if (theme === "light") return "light";
-  return void 0;
-}
-function mapHostLanguageToDsBot(lang) {
-  if (typeof lang !== "string") return null;
-  const lower = lang.trim().toLowerCase();
-  if (!lower) return null;
-  if (lower === "zh-tw" || lower === "zh-hk" || lower === "zh-mo" || lower.startsWith("zh-hant")) return "zh-TW";
-  if (lower.startsWith("zh")) return "zh";
-  if (lower.startsWith("en")) return "en";
-  if (lower.startsWith("ja")) return "ja";
-  if (lower.startsWith("ko")) return "ko";
-  if (lower.startsWith("es")) return "es";
-  if (lower.startsWith("fr")) return "fr";
-  if (lower.startsWith("de")) return "de";
-  return null;
-}
-function applyLobsterCssVars(root, cssVars) {
-  if (!root?.style || !cssVars || typeof cssVars !== "object") return () => {
-  };
-  const applied = [];
-  for (const [key, value] of Object.entries(cssVars)) {
-    if (!key.startsWith("--") || typeof value !== "string") continue;
-    root.style.setProperty(key, value);
-    applied.push(key);
-  }
-  return () => {
-    for (const key of applied) {
-      root.style.removeProperty(key);
-    }
-  };
-}
-function resolveAbsoluteFilePath(root, relativePath) {
-  const cleanRel = String(relativePath ?? "").trim();
-  if (!cleanRel) return "";
-  if (cleanRel.startsWith("/") || /^[A-Za-z]:[\\/]/u.test(cleanRel)) return cleanRel;
-  const cleanRoot = String(root ?? "").trim().replace(/[\\/]+$/u, "");
-  if (!cleanRoot) return cleanRel;
-  const sep = cleanRoot.includes("\\") && !cleanRoot.includes("/") ? "\\" : "/";
-  return `${cleanRoot}${sep}${cleanRel.replace(/^[\\/]+/u, "")}`;
 }
 
 // src/client/about.js
@@ -89276,7 +89548,7 @@ function CreateBot({ roster, actions, start, brief = "", onBack, canGoBack, onCr
       setImage(entry.image);
       setLibrary(false);
     } }) : null,
-    lobsterAgents.length > 0 ? (0, import_react81.createElement)(
+    lobsterAgents.length > 0 || typeof getLobsterBridge()?.openPanel === "function" ? (0, import_react81.createElement)(
       "div",
       { className: "bt-field bt-lobster-import" },
       (0, import_react81.createElement)("span", { className: "bt-field-label" }, t("Import from LobsterAI experts")),
@@ -89290,7 +89562,15 @@ function CreateBot({ roster, actions, start, brief = "", onBack, canGoBack, onCr
           "aria-pressed": importedAgentId === agent.id,
           title: agent.description || agent.name,
           onClick: () => applyLobsterAgent(agent)
-        }, agent.name))
+        }, agent.name)),
+        typeof getLobsterBridge()?.openPanel === "function" ? (0, import_react81.createElement)("button", {
+          type: "button",
+          className: "bt-soft bt-soft-sm",
+          onClick: () => {
+            void Promise.resolve(getLobsterBridge()?.openPanel?.("experts")).catch(() => {
+            });
+          }
+        }, t("Browse Experts Plaza")) : null
       ),
       importedAgentId !== null ? (0, import_react81.createElement)("span", { className: "bt-note" }, t("Imported expert persona and instructions. You can customize the name or model before creating.")) : null
     ) : null,
@@ -104342,6 +104622,11 @@ function SettingsDialog({ page, id, roster, actions: hostActions, useUpdate, lea
   }, [leaving, transition]);
   const update = useUpdate?.((value) => value) ?? {};
   const close = (0, import_react104.useCallback)(() => {
+    if (isLobsterSettingsPaneMode()) {
+      void Promise.resolve(getLobsterBridge()?.closeSettingsPane?.()).catch(() => {
+      });
+      return;
+    }
     if (tourRef.current?.mode === "full") markTourSeen();
     transition.cancel();
     actions.closeSettings();
@@ -107081,8 +107366,14 @@ function NotificationWatcher({ useSessions, useSessionStatus, useRoster, useWork
       actionsRef.current?.closeMemory?.();
       actionsRef.current?.openSession?.(sessionId);
     });
-    const offSettings = shell?.onOpenSettings?.(() => {
-      actionsRef.current?.openSettings?.("overview");
+    const offSettings = shell?.onOpenSettings?.((raw) => {
+      const parsed = parseOpenSettingsPayload(raw);
+      setLobsterSettingsPaneMode(parsed.paneOnly);
+      if (parsed.close) {
+        actionsRef.current?.closeSettings?.();
+        return;
+      }
+      actionsRef.current?.openSettings?.(parsed.page);
     });
     return () => {
       if (typeof offSession === "function") offSession();

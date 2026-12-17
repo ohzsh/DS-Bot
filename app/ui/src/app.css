@@ -1389,6 +1389,32 @@ body[data-bt-classic-island="2"] .dsb-main[data-classic] .dsb-scroll{padding-top
 /* LobsterAI embedded host mode: suppress duplicate window chrome/drag regions and style fusion surfaces. */
 html[data-lobster-embedded][data-lobster-hide-chrome]{--dsb-band:0px;--bt-titlebar-h:0px;--bt-chrome-top:0px;--bt-overlay-top:12px}
 html[data-lobster-embedded][data-lobster-hide-chrome] .dsb-band{display:none;-webkit-app-region:no-drag;app-region:no-drag}
+html[data-lobster-embedded] .bt-side-top{padding-top:calc(var(--bt-mac-traffic-inset,0px) + 6px);-webkit-app-region:drag;app-region:drag}
+html[data-lobster-embedded] .bt-side-top button,html[data-lobster-embedded] .bt-side-top a,html[data-lobster-embedded] .bt-side-top input{-webkit-app-region:no-drag;app-region:no-drag}
+html[data-lobster-embedded] .bt-rail-top{padding-top:calc(var(--bt-mac-traffic-inset,0px) + 6px)}
+
+/* Embedded unified Settings pane-only mode: render DS-Bot settings content flush inside host Settings modal. */
+html[data-lobster-settings-pane="true"] .bt-ui-dialog-mask:has(.bt-settings){padding:0 !important;background:var(--bt-bg) !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;align-items:stretch !important;justify-content:stretch !important}
+html[data-lobster-settings-pane="true"] .bt-settings{width:100vw !important;max-width:none !important;height:100vh !important;max-height:none !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;background:var(--bt-bg) !important}
+html[data-lobster-settings-pane="true"] .bt-settings-rail,html[data-lobster-settings-pane="true"] .bt-settings-close{display:none !important}
+html[data-lobster-settings-pane="true"] .bt-settings-main{width:100% !important;flex:1 1 auto !important}
+
+/* Embedded host enterprise account popover in DS-Bot footer. */
+.bt-lobster-account-ava{width:26px;height:26px;border-radius:999px;object-fit:cover;display:block}
+.bt-lobster-account-initial{font-size:12px;font-weight:600;color:var(--bt-ink)}
+.bt-lobster-account-menu{min-width:248px;max-width:280px}
+.bt-lobster-account-head{display:flex;align-items:center;gap:10px;padding:8px 10px 6px}
+.bt-lobster-account-head-ava{width:34px;height:34px;border-radius:999px;object-fit:cover;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--bt-hover)}
+.bt-lobster-account-meta{min-width:0;display:flex;flex-direction:column;gap:2px}
+.bt-lobster-account-org{font-size:13.5px;font-weight:600;color:var(--bt-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt-lobster-account-sub{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--bt-ink-2)}
+.bt-lobster-role-pill{padding:1px 6px;border-radius:999px;font-size:11px;font-weight:500;color:var(--bt-accent);background:color-mix(in srgb,var(--bt-accent) 12%,transparent)}
+.bt-lobster-credits-row{display:flex;align-items:center;justify-content:space-between;padding:4px 10px 8px;font-size:12px}
+.bt-lobster-credits-key{color:var(--bt-ink-2)}
+.bt-lobster-credits-val{font-weight:500;color:var(--bt-ink)}
+.bt-lobster-ent-list{display:flex;flex-direction:column;padding:2px 6px 4px 18px}
+.bt-lobster-ent-active{opacity:.72}
+
 .bt-lobster-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--bt-accent) 26%,var(--bt-line));background:color-mix(in srgb,var(--bt-accent) 7%,var(--bt-card));margin-bottom:14px}
 .bt-lobster-banner-warn{border-color:color-mix(in srgb,var(--bt-warn,#d97706) 36%,var(--bt-line));background:color-mix(in srgb,var(--bt-warn,#d97706) 8%,var(--bt-card))}
 .bt-lobster-banner-copy{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:12.5px;line-height:18px;color:var(--bt-ink-2)}

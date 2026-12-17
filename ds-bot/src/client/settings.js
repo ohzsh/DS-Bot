@@ -27,7 +27,7 @@ import { PREFERENCE_ITEMS, SettingsPreferences } from './settings-preferences.js
 import { isShortcutRecording } from './shortcuts-model.js'
 import { isImeComposing } from './enter-key.js'
 import { closeActiveQuotaPopover, warmClientQuotas } from './quota-strip.js'
-import { readSyncLobsterUiConfig } from './lobster-embed.js'
+import { getLobsterBridge, isLobsterSettingsPaneMode, readSyncLobsterUiConfig } from './lobster-embed.js'
 import {
   AboutPage,
   ApiPage,
@@ -635,6 +635,10 @@ export function SettingsDialog({ page, id, roster, actions: hostActions, useUpda
   useLayoutEffect(() => { if (leaving) transition.cancel() }, [leaving, transition])
   const update = useUpdate?.(value => value) ?? {}
   const close = useCallback(() => {
+    if (isLobsterSettingsPaneMode()) {
+      void Promise.resolve(getLobsterBridge()?.closeSettingsPane?.()).catch(() => {})
+      return
+    }
     if (tourRef.current?.mode === 'full') markTourSeen()
     transition.cancel()
     actions.closeSettings()

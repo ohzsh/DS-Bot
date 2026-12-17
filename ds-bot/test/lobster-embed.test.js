@@ -5,11 +5,15 @@ import {
   applyLobsterCssVars,
   getLobsterBridge,
   isLobsterEmbedded,
+  isLobsterSettingsPaneMode,
   mapHostLanguageToDsBot,
   mapHostThemeToDsBot,
+  normalizeAccountSnapshot,
   normalizeLobsterUiConfig,
+  parseOpenSettingsPayload,
   readSyncLobsterUiConfig,
   resolveAbsoluteFilePath,
+  setLobsterSettingsPaneMode,
 } from '../src/client/lobster-embed.js'
 
 describe('LobsterAI Computer Use self-protection', () => {
@@ -62,7 +66,43 @@ describe('LobsterAI embedded UI bridge helpers', () => {
     assert.equal(cfg.hideStandaloneUpdater, true)
     assert.equal(cfg.brandName, 'Bot 团队')
     assert.deepEqual(cfg.customCssVars, { '--bt-accent': '#2563eb' })
-    assert.deepEqual(cfg.hiddenSettingsPages, ['account', 'deepseek-services'])
+    assert.deepEqual(cfg.hiddenSettingsPages, ['account', 'deepseek-services', 'im'])
+  })
+
+  it('parses settings pane payloads and manages pane-only document state', () => {
+    assert.deepEqual(parseOpenSettingsPayload('bots'), { close: false, page: 'bots', paneOnly: false })
+    assert.deepEqual(parseOpenSettingsPayload({ page: 'schedules', paneOnly: true }), { close: false, page: 'schedules', paneOnly: true })
+    assert.deepEqual(parseOpenSettingsPayload({ page: null, paneOnly: false }), { close: true, page: null, paneOnly: false })
+
+    const fakeDoc = { documentElement: { dataset: {} } }
+    assert.equal(isLobsterSettingsPaneMode(fakeDoc), false)
+    assert.equal(setLobsterSettingsPaneMode(true, fakeDoc), true)
+    assert.equal(isLobsterSettingsPaneMode(fakeDoc), true)
+    assert.equal(setLobsterSettingsPaneMode(false, fakeDoc), false)
+    assert.equal(isLobsterSettingsPaneMode(fakeDoc), false)
+  })
+
+  it('normalizes enterprise account snapshots safely', () => {
+    assert.equal(normalizeAccountSnapshot(null), null)
+    const snap = normalizeAccountSnapshot({
+      isLoggedIn: true,
+      displayName: ' zsh ',
+      enterpriseName: '龙猫测试企业-01',
+      roleLabel: '管理员',
+      creditsLabel: '0 / 1000 积分',
+      canSwitchEnterprise: true,
+      canOpenAdminConsole: true,
+      canPurchasePlan: true,
+      enterprises: [
+        { id: 'ent-1', name: '龙猫测试企业-01', active: true },
+        { id: 'ent-2', name: '测试企业-02', active: false },
+        { bad: true },
+      ],
+    })
+    assert.equal(snap.isLoggedIn, true)
+    assert.equal(snap.displayName, 'zsh')
+    assert.equal(snap.canSwitchEnterprise, true)
+    assert.equal(snap.enterprises.length, 2)
   })
 
   it('normalizes theme and language mappings cleanly', () => {

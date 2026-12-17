@@ -154,7 +154,7 @@ export function CreateBot({ roster, actions, start, brief = '', onBack, canGoBac
         h('input', { ref: fileRef, type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif', hidden: true, onChange: (event) => { const file = event.target.files?.[0]; event.target.value = ''; upload(file) } }))),
     // The library is a block of its own under the look, not a part of the button row.
     library ? h(AvatarLibraryPanel, { actions, onPick: entry => { setImage(entry.image); setLibrary(false) } }) : null,
-    lobsterAgents.length > 0 ? h('div', { className: 'bt-field bt-lobster-import' },
+    lobsterAgents.length > 0 || typeof getLobsterBridge()?.openPanel === 'function' ? h('div', { className: 'bt-field bt-lobster-import' },
       h('span', { className: 'bt-field-label' }, t('Import from LobsterAI experts')),
       h('div', { className: 'bt-lobster-import-list' },
         lobsterAgents.map(agent => h('button', {
@@ -164,7 +164,12 @@ export function CreateBot({ roster, actions, start, brief = '', onBack, canGoBac
           'aria-pressed': importedAgentId === agent.id,
           title: agent.description || agent.name,
           onClick: () => applyLobsterAgent(agent),
-        }, agent.name))),
+        }, agent.name)),
+        typeof getLobsterBridge()?.openPanel === 'function' ? h('button', {
+          type: 'button',
+          className: 'bt-soft bt-soft-sm',
+          onClick: () => { void Promise.resolve(getLobsterBridge()?.openPanel?.('experts')).catch(() => {}) },
+        }, t('Browse Experts Plaza')) : null),
       importedAgentId !== null ? h('span', { className: 'bt-note' }, t('Imported expert persona and instructions. You can customize the name or model before creating.')) : null) : null,
     h('label', { className: 'bt-field' },
       h('span', { className: 'bt-field-label' }, t('Name')),

@@ -10,7 +10,7 @@ export const DEFAULT_LOBSTER_UI_CONFIG = Object.freeze({
   syncHostAppearance: true,
   brandName: 'Bot Team',
   customCssVars: Object.freeze({}),
-  hiddenSettingsPages: Object.freeze(['account', 'deepseek-services']),
+  hiddenSettingsPages: Object.freeze(['account', 'deepseek-services', 'im']),
 })
 
 export function getLobsterBridge(scope = globalThis) {
@@ -119,4 +119,54 @@ export function resolveAbsoluteFilePath(root, relativePath) {
   if (!cleanRoot) return cleanRel
   const sep = cleanRoot.includes('\\') && !cleanRoot.includes('/') ? '\\' : '/'
   return `${cleanRoot}${sep}${cleanRel.replace(/^[\\/]+/u, '')}`
+}
+
+export function setLobsterSettingsPaneMode(enabled, doc = globalThis?.document) {
+  const root = doc?.documentElement
+  if (!root?.dataset) return false
+  if (enabled) {
+    root.dataset.lobsterSettingsPane = 'true'
+    return true
+  }
+  delete root.dataset.lobsterSettingsPane
+  return false
+}
+
+export function isLobsterSettingsPaneMode(doc = globalThis?.document) {
+  return doc?.documentElement?.dataset?.lobsterSettingsPane === 'true'
+}
+
+export function parseOpenSettingsPayload(raw) {
+  if (raw && typeof raw === 'object') {
+    const paneOnly = raw.paneOnly === true
+    if (raw.page === null || raw.page === '') {
+      return { close: true, page: null, paneOnly }
+    }
+    const page = typeof raw.page === 'string' && raw.page.trim() !== '' ? raw.page.trim() : 'bots'
+    return { close: false, page, paneOnly }
+  }
+  const page = typeof raw === 'string' && raw.trim() !== '' ? raw.trim() : 'overview'
+  return { close: false, page, paneOnly: false }
+}
+
+export function normalizeAccountSnapshot(raw) {
+  if (!raw || typeof raw !== 'object') return null
+  const enterprises = Array.isArray(raw.enterprises)
+    ? raw.enterprises
+        .filter(item => item && typeof item === 'object' && typeof item.id === 'string' && typeof item.name === 'string')
+        .map(item => ({ id: item.id, name: item.name, active: item.active === true }))
+    : []
+  return {
+    isLoggedIn: raw.isLoggedIn === true,
+    displayName: typeof raw.displayName === 'string' ? raw.displayName.trim() : '',
+    avatarUrl: typeof raw.avatarUrl === 'string' && raw.avatarUrl.trim() !== '' ? raw.avatarUrl.trim() : '',
+    enterpriseName: typeof raw.enterpriseName === 'string' ? raw.enterpriseName.trim() : '',
+    roleLabel: typeof raw.roleLabel === 'string' ? raw.roleLabel.trim() : '',
+    creditsLabel: typeof raw.creditsLabel === 'string' ? raw.creditsLabel.trim() : '',
+    canSwitchEnterprise: raw.canSwitchEnterprise === true && enterprises.length > 0,
+    canOpenAdminConsole: raw.canOpenAdminConsole === true,
+    canPurchasePlan: raw.canPurchasePlan === true,
+    canOpenUsage: raw.canOpenUsage !== false,
+    enterprises,
+  }
 }
