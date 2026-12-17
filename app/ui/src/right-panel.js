@@ -13,6 +13,7 @@ import { stepMenuFocus, useLinger, useViewport, viewBottom } from '../../../ds-b
 import { ESCAPE_PRIORITY, useEscape } from '../../../ds-bot/src/client/overlay-hooks.js'
 import { STORAGE } from '../../../ds-bot/src/client/storage.js'
 import { ChangesReview } from './changes-review.js'
+import { getLobsterBridge, resolveAbsoluteFilePath } from '../../../ds-bot/src/client/lobster-embed.js'
 import { FilePreview, OpenInAppMenu } from './file-preview.js'
 import { defaultSlots, RIGHT_PANE_TAB_SLOT, SlotErrorBoundary, useSlotEntries } from './slots.js'
 import { createChunkLoader, createRetryableLazy } from './retryable-lazy.js'
@@ -2470,6 +2471,19 @@ export function WorkspacePaneBody({ sessionId, panel, team, registry = defaultSl
       const sideAppSpec = matchedSideApp
         ? { id: matchedSideApp.id, title: matchedSideApp.title ?? matchedSideApp.id, icon: sideAppIconOf(matchedSideApp) }
         : null
+      const lobsterBridge = getLobsterBridge()
+      const canOpenInLobster = Boolean(lobsterBridge && typeof lobsterBridge.openFileInLobster === 'function' && !entry.virtual && previewPath)
+      const openPreviewInLobster = canOpenInLobster
+        ? () => {
+            const fullPath = resolveAbsoluteFilePath(previewRoot, previewPath)
+            if (!fullPath) return
+            void Promise.resolve(lobsterBridge.openFileInLobster({
+              path: fullPath,
+              root: previewRoot,
+              relativePath: previewPath,
+            })).catch(failure => actions?.reportError?.(failure, 'open-in-lobster'))
+          }
+        : null
       return h('div', {
         key: entry.id,
         className: 'dsb-ws-pane',
@@ -2501,6 +2515,7 @@ export function WorkspacePaneBody({ sessionId, panel, team, registry = defaultSl
         openApps: !entry.virtual && entry.id === activePreviewId ? previewOpenApps : [],
         defaultAppId: !entry.virtual && entry.id === activePreviewId ? previewDefaultAppId : null,
         onOpenInApp: entry.virtual || state.outsideWorkspace ? null : (appId => openPreviewInApp(appId, entry, state)),
+        onOpenInLobster: openPreviewInLobster,
       }))
     }),
     hasChanges

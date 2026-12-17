@@ -27,6 +27,7 @@ import { PREFERENCE_ITEMS, SettingsPreferences } from './settings-preferences.js
 import { isShortcutRecording } from './shortcuts-model.js'
 import { isImeComposing } from './enter-key.js'
 import { closeActiveQuotaPopover, warmClientQuotas } from './quota-strip.js'
+import { readSyncLobsterUiConfig } from './lobster-embed.js'
 import {
   AboutPage,
   ApiPage,
@@ -708,7 +709,10 @@ export function SettingsDialog({ page, id, roster, actions: hostActions, useUpda
   const hasWebSearch = hasSection(dsh, 'web-search')
   const hasEngineDiagnostics = hasSection(dsh, 'engine-diagnostics')
   const ownWindow = dsh?.ownWindow ?? (dsh === undefined)
-  const pageAvailable = key => (key !== 'models' || actions.providers !== undefined)
+  const lobsterConfig = readSyncLobsterUiConfig()
+  const hiddenLobsterPages = new Set(lobsterConfig.hiddenSettingsPages)
+  const pageAvailable = key => !(lobsterConfig.embedded && hiddenLobsterPages.has(key))
+    && (key !== 'models' || actions.providers !== undefined)
     && (key !== 'deepseek-services' || actions.deepseekServices !== undefined)
     && (key !== 'account' || hasAnyAccount)
     && (key !== 'web-search' || hasWebSearch)

@@ -3979,5 +3979,17 @@ const HOST_ZH = {
   'Remote port': '远端端口',
   'SSH port': 'SSH 端口',
   'Identity file': '私钥路径',
+  'Open in LobsterAI': '在 LobsterAI 中打开',
+  'Powered by DS Bot {version} (Apache-2.0)': '基于 DS Bot {version}（Apache-2.0）',
+  'Managed by LobsterAI': '由 LobsterAI 统一管理',
+  'Updates are delivered together with the LobsterAI desktop app.': '版本更新将随 LobsterAI 桌面端一并发布。',
+  'Synced with LobsterAI models': '已同步 LobsterAI 模型配置',
+  '{count} model(s) from LobsterAI are ready to use. You can also add extra providers below.': '已从 LobsterAI 同步 {count} 个可用模型；您也可以在下方补充额外的模型服务商。',
+  'Models configured in LobsterAI sync here automatically. You can also add extra providers below.': '在 LobsterAI 中配置的模型会自动同步到此处；您也可以在下方补充额外的模型服务商。',
+  'Manage in LobsterAI': '前往 LobsterAI 管理',
+  'Import from LobsterAI experts': '从 LobsterAI 专家导入',
+  'Imported expert persona and instructions. You can customize the name or model before creating.': '已导入专家角色与提示词，创建前可自由修改名称或模型。',
+  'Active IM channels in LobsterAI': 'LobsterAI 中已有运行中的 IM 渠道',
+  'LobsterAI already runs IM connections for: {platforms}. Avoid reusing the same bot token or credentials here to prevent duplicate replies or disconnects.': 'LobsterAI 主应用当前已启用以下 IM 渠道：{platforms}。请勿在两端重复绑定同一个机器人凭证，以免消息重复回复或掉线。',
 }
 Object.assign(ZH, HOST_ZH)

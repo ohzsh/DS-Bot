@@ -1385,3 +1385,14 @@ body[data-bt-classic-island="2"] .dsb-main[data-classic] .dsb-scroll{padding-top
   .dsb-mobile-menu,.dsb-send,.dsb-stop{min-width:40px;min-height:40px}
 }
 @media (prefers-reduced-motion:reduce){.dsb-side,.dsb-tool-head,.dsb-classic-chat .dsb-tool-head,.dsb-tool-action,.dsb-job-stop,.dsb-sub-back,.dsb-timg-btn,.dsb-tool-chev,.dsb-compaction-chev,.dsb-send,.dsb-stop,.dsb-attach-x,.dsb-cmenu-row,.dsb-ft-chev,.dsb-ft-row,.dsb-ft-more,.dsb-term-tab-x,.dsb-term-act-btn,.dsb-term-act-ico,.dsb-classic-row,.dsb-classic-new,.dsb-classic-acts,.dsb-classic-time,.dsb-classic-bar-more,.dsb-classic-session-bar [role=tab],.dsb-classic-stat-pill,details.dsb-ctx-row>summary.dsb-ctx-head,.dsb-ctx-ico,.dsb-ctx-lead .dsb-trigger-chev,.dsb-turn-proc-head,.dsb-turn-proc-chev,.dsb-dsh-user-actions,.dsb-dsh-asst-time,.dsb-dsh-act-btn,.dsb-agent-hero-folder,.dsb-agent-hero-folder-ico,.dsb-preset-card,.dsb-preset-card::after,.dsb-preset-state-btn,.dsb-preset-creator,button.dsb-plug-row,.dsb-plug-back,.dsb-plug-more-btn{transition:none}.dsb-tool-dot,.dsb-turn-proc-dot,.dsb-agent-hero-fish,.dsb-pending-dot,.dsb-send-spin{animation:none}}
+
+/* LobsterAI embedded host mode: suppress duplicate window chrome/drag regions and style fusion surfaces. */
+html[data-lobster-embedded][data-lobster-hide-chrome]{--dsb-band:0px;--bt-titlebar-h:0px;--bt-chrome-top:0px;--bt-overlay-top:12px}
+html[data-lobster-embedded][data-lobster-hide-chrome] .dsb-band{display:none;-webkit-app-region:no-drag;app-region:no-drag}
+.bt-lobster-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--bt-accent) 26%,var(--bt-line));background:color-mix(in srgb,var(--bt-accent) 7%,var(--bt-card));margin-bottom:14px}
+.bt-lobster-banner-warn{border-color:color-mix(in srgb,var(--bt-warn,#d97706) 36%,var(--bt-line));background:color-mix(in srgb,var(--bt-warn,#d97706) 8%,var(--bt-card))}
+.bt-lobster-banner-copy{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:12.5px;line-height:18px;color:var(--bt-ink-2)}
+.bt-lobster-banner-copy strong{font-size:13px;font-weight:600;color:var(--bt-ink)}
+.bt-lobster-import{gap:6px}
+.bt-lobster-import-list{display:flex;flex-wrap:wrap;gap:6px}
+.bt-lobster-import-chip[aria-pressed=true]{border-color:var(--bt-accent);background:color-mix(in srgb,var(--bt-accent) 14%,var(--bt-card));color:var(--bt-ink)}

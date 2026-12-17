@@ -54,6 +54,8 @@ const LEVEL_LABEL = { off: 'off', view: 'view only', background: 'background con
 // permissions, and the places macOS/Windows keep credentials and system settings.
 const PROTECTED_IDS = new Set([
   'io.github.fei2411.dsbot',
+  'com.lobsterai.app',
+  'com.hgj.bot',
   'com.deepseek.harness.computer-use',
   'com.deepseek.harness.computer-use.dev',
   'com.apple.systempreferences',
@@ -61,8 +63,8 @@ const PROTECTED_IDS = new Set([
   'com.apple.keychainaccess',
   'com.apple.passwords',
 ])
-const PROTECTED_NAMES = new Set(['ds bot', 'deepseek harness', 'dsh', 'dsh desktop', 'dsh computer use', 'dsh computer use dev', 'system settings', 'settings', 'keychain access', 'passwords', 'credential manager', 'control panel', LEGACY_NAME])
-const PROTECTED_EXES = new Set(['dsbot', 'dsh', 'dsh-desktop', 'dsh-cua-native', 'dsh computer use', 'systemsettings', 'keychain access', 'passwords', 'credentialmanager', 'credwiz', 'control', ...LEGACY_EXECUTABLES])
+const PROTECTED_NAMES = new Set(['ds bot', 'lobsterai', 'lobster ai', '海管家 bot', '海管家bot', 'hgj ai', 'hgj-bot', 'deepseek harness', 'dsh', 'dsh desktop', 'dsh computer use', 'dsh computer use dev', 'system settings', 'settings', 'keychain access', 'passwords', 'credential manager', 'control panel', LEGACY_NAME])
+const PROTECTED_EXES = new Set(['dsbot', 'lobsterai', 'hgj-bot', 'dsh', 'dsh-desktop', 'dsh-cua-native', 'dsh computer use', 'systemsettings', 'keychain access', 'passwords', 'credentialmanager', 'credwiz', 'control', ...LEGACY_EXECUTABLES])
 
 export function isProtectedApp(app) {
   if (app === undefined || app === null) return false

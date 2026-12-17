@@ -18,6 +18,7 @@ import { XaiPlanSettings } from './xai-plan-settings.js'
 import { MODEL_EDITOR_CSS, ModelsEditor, formatLatency, modelRows } from './model-editor.js'
 import { RETRY_EDITOR_CSS, RetryEditor } from './retry-editor.js'
 import { lruGet, lruSet } from './lru.js'
+import { getLobsterBridge, readSyncLobsterUiConfig } from './lobster-embed.js'
 
 const PROTOCOL_NAMES = {
   'openai-completions': 'OpenAI Chat Completions',
@@ -293,11 +294,37 @@ export function ProvidersPage({ actions, roster, Section }) {
   const addBtn = view.addable.length > 0 || view.protocols?.length > 0
     ? h('button', { type: 'button', className: 'bt-soft bt-soft-sm bt-with-icon', 'data-tour': 'provider-add', onClick: () => actions.openSettings('models', 'add') }, h(PlusIcon), t('Add a provider'))
     : null
-  return h(Section, { title: t('Model providers · {count}', { count: view.providers.length }), action: addBtn, tour: 'provider-list', className: 'bt-pv-list' },
-    view.providers.map(provider => h(ProviderRow, { key: provider.id, provider, roster, onOpen: () => open(provider.id) })))
+  const lobsterBridge = getLobsterBridge()
+  const syncedProviderIds = new Set(
+    (roster?.models ?? [])
+      .filter(model => model?.provider && !view.providers.some(p => p.id === model.provider))
+      .map(model => model.provider),
+  )
+  const syncedModelCount = (roster?.models ?? []).filter(model => syncedProviderIds.has(model.provider)).length
+  const lobsterBanner = lobsterBridge
+    ? h('div', { className: 'bt-lobster-banner', role: 'status' },
+        h('div', { className: 'bt-lobster-banner-copy' },
+          h('strong', null, t('Synced with LobsterAI models')),
+          h('span', null, syncedModelCount > 0
+            ? t('{count} model(s) from LobsterAI are ready to use. You can also add extra providers below.', { count: syncedModelCount })
+            : t('Models configured in LobsterAI sync here automatically. You can also add extra providers below.'))),
+        typeof lobsterBridge.openLobsterSettings === 'function'
+          ? h('button', {
+              type: 'button',
+              className: 'bt-soft bt-soft-sm',
+              onClick: () => { void Promise.resolve(lobsterBridge.openLobsterSettings('model')).catch(() => {}) },
+            }, t('Manage in LobsterAI'))
+          : null)
+    : null
+  return [
+    lobsterBanner,
+    h(Section, { key: 'providers', title: t('Model providers · {count}', { count: view.providers.length }), action: addBtn, tour: 'provider-list', className: 'bt-pv-list' },
+      view.providers.map(provider => h(ProviderRow, { key: provider.id, provider, roster, onOpen: () => open(provider.id) }))),
+  ]
 }
 
 function SponsoredTag() {
+  if (readSyncLobsterUiConfig().hideSponsors) return null
   return h('span', { className: 'bt-tag bt-pv-sponsored' }, t('Sponsored'))
 }
 

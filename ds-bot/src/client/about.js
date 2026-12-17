@@ -11,6 +11,7 @@ import { useStableBusyWidth } from './ui/controls.js'
 import { BotMark } from './mark.js'
 import { MAIN_LOOK } from './characters.js'
 import { showsDshRow } from './dsh-offer.js'
+import { readSyncLobsterUiConfig } from './lobster-embed.js'
 
 // The length of the mark's `done` hop (bt-done in styles.js).
 const CHEER_MS = 1800
@@ -119,20 +120,28 @@ export function AboutPage({ useUpdate, actions, run, Section, Row, Switch = null
             dshPhase === 'installing' ? t('Updating…') : dshPhase === 'failed' ? t('Try again') : t('Update'))
         : null
   const repo = update.repoUrl
+  const lobsterConfig = readSyncLobsterUiConfig()
+  const hideStandaloneUpdater = lobsterConfig.embedded && lobsterConfig.hideStandaloneUpdater
   return [
     h('div', { key: 'hero', className: 'bt-about-hero' },
       h('span', { className: 'bt-about-mark bt-pet-zone' }, h(BotMark, { look: MAIN_LOOK, bot: { id: 'about' }, size: 52, state: markState, live: true, gaze: true, pokeable: true })),
       h('div', { className: 'bt-about-copy' },
-        h('span', { className: 'bt-about-name' }, 'DS Bot'),
-        update.current ? h('span', { className: 'bt-about-version' }, t('Version {version}', { version: update.current })) : null),
-      repo ? h('a', {
+        h('span', { className: 'bt-about-name' }, hideStandaloneUpdater ? lobsterConfig.brandName : 'DS Bot'),
+        update.current ? h('span', { className: 'bt-about-version' }, hideStandaloneUpdater
+          ? t('Powered by DS Bot {version} (Apache-2.0)', { version: update.current })
+          : t('Version {version}', { version: update.current })) : null),
+      !hideStandaloneUpdater && repo ? h('a', {
         className: 'bt-star', href: repo, target: '_blank', rel: 'noopener noreferrer', title: t('Star DS Bot on GitHub'),
         'aria-label': stars === null ? t('Star DS Bot on GitHub') : `${t('Star DS Bot on GitHub')} · ${t('{count} stars', { count: stars })}`,
       },
       h('span', { className: 'bt-star-main' }, h('span', { className: 'bt-star-icon' }, h(StarLineIcon)), 'Star'),
       stars === null ? null : h('span', { className: 'bt-star-count' }, starCount(stars))) : null),
-    repo ? h('p', { key: 'ask', className: 'bt-about-ask' }, t('If DS Bot helps you, a star on GitHub helps more people find it.')) : null,
-    h(Section, { key: 'updates', title: t('Updates'), settingId: 'about-updates' },
+    !hideStandaloneUpdater && repo ? h('p', { key: 'ask', className: 'bt-about-ask' }, t('If DS Bot helps you, a star on GitHub helps more people find it.')) : null,
+    hideStandaloneUpdater
+      ? h(Section, { key: 'updates', title: t('Updates'), settingId: 'about-updates' },
+          h(Row, { label: t('Managed by LobsterAI'), hint: t('Updates are delivered together with the LobsterAI desktop app.') }),
+          dsh?.current ? h(Row, { label: 'DeepSeek Harness', hint: t('Version {version}', { version: dsh.current }) }) : null)
+      : h(Section, { key: 'updates', title: t('Updates'), settingId: 'about-updates' },
       h(Row, { label: 'DS Bot', hint: ownRow?.hint ?? botHint(update) }, botControl, update.available && update.notesUrl ? h('a', linkProps(update.notesUrl), t("What's new")) : null),
       ownRow !== null && Switch && typeof update.ownApp?.autoUpdate === 'boolean'
         ? h(Row, { label: t('Automatic updates'), settingId: 'auto-update' },

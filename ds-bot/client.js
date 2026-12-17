@@ -4029,7 +4029,19 @@ var init_zh = __esm({
       "SSH target": "SSH 目标主机",
       "Remote port": "远端端口",
       "SSH port": "SSH 端口",
-      "Identity file": "私钥路径"
+      "Identity file": "私钥路径",
+      "Open in LobsterAI": "在 LobsterAI 中打开",
+      "Powered by DS Bot {version} (Apache-2.0)": "基于 DS Bot {version}（Apache-2.0）",
+      "Managed by LobsterAI": "由 LobsterAI 统一管理",
+      "Updates are delivered together with the LobsterAI desktop app.": "版本更新将随 LobsterAI 桌面端一并发布。",
+      "Synced with LobsterAI models": "已同步 LobsterAI 模型配置",
+      "{count} model(s) from LobsterAI are ready to use. You can also add extra providers below.": "已从 LobsterAI 同步 {count} 个可用模型；您也可以在下方补充额外的模型服务商。",
+      "Models configured in LobsterAI sync here automatically. You can also add extra providers below.": "在 LobsterAI 中配置的模型会自动同步到此处；您也可以在下方补充额外的模型服务商。",
+      "Manage in LobsterAI": "前往 LobsterAI 管理",
+      "Import from LobsterAI experts": "从 LobsterAI 专家导入",
+      "Imported expert persona and instructions. You can customize the name or model before creating.": "已导入专家角色与提示词，创建前可自由修改名称或模型。",
+      "Active IM channels in LobsterAI": "LobsterAI 中已有运行中的 IM 渠道",
+      "LobsterAI already runs IM connections for: {platforms}. Avoid reusing the same bot token or credentials here to prevent duplicate replies or disconnects.": "LobsterAI 主应用当前已启用以下 IM 渠道：{platforms}。请勿在两端重复绑定同一个机器人凭证，以免消息重复回复或掉线。"
     };
     Object.assign(ZH, HOST_ZH);
   }
@@ -85958,6 +85970,116 @@ function UsageQuotasCard() {
   );
 }
 
+// src/client/lobster-embed.js
+var DEFAULT_LOBSTER_UI_CONFIG = Object.freeze({
+  hideWindowFrameChrome: true,
+  hideClassicMode: true,
+  hideStandaloneUpdater: true,
+  hideAccountLogin: true,
+  hideSponsors: true,
+  syncHostAppearance: true,
+  brandName: "Bot Team",
+  customCssVars: Object.freeze({}),
+  hiddenSettingsPages: Object.freeze(["account", "deepseek-services"])
+});
+function getLobsterBridge(scope = globalThis) {
+  const lobster = scope?.dsBotApp?.lobster;
+  if (lobster && typeof lobster === "object" && lobster.embedded === true) {
+    return lobster;
+  }
+  return null;
+}
+function isLobsterEmbedded(scope = globalThis) {
+  return getLobsterBridge(scope) !== null;
+}
+function normalizeLobsterUiConfig(raw, embedded = true) {
+  if (!embedded) {
+    return {
+      embedded: false,
+      hideWindowFrameChrome: false,
+      hideClassicMode: false,
+      hideStandaloneUpdater: false,
+      hideAccountLogin: false,
+      hideSponsors: false,
+      syncHostAppearance: false,
+      brandName: "DS Bot",
+      customCssVars: {},
+      hiddenSettingsPages: []
+    };
+  }
+  const input = raw && typeof raw === "object" ? raw : {};
+  const customCssVars = {};
+  if (input.customCssVars && typeof input.customCssVars === "object") {
+    for (const [key, value] of Object.entries(input.customCssVars)) {
+      if (key.startsWith("--") && typeof value === "string" && value.trim() !== "") {
+        customCssVars[key] = value.trim();
+      }
+    }
+  }
+  const hiddenSettingsPages = Array.isArray(input.hiddenSettingsPages) ? input.hiddenSettingsPages.filter((item) => typeof item === "string" && item.trim() !== "") : [...DEFAULT_LOBSTER_UI_CONFIG.hiddenSettingsPages];
+  return {
+    embedded: true,
+    hideWindowFrameChrome: input.hideWindowFrameChrome !== false,
+    hideClassicMode: input.hideClassicMode !== false,
+    hideStandaloneUpdater: input.hideStandaloneUpdater !== false,
+    hideAccountLogin: input.hideAccountLogin !== false,
+    hideSponsors: input.hideSponsors !== false,
+    syncHostAppearance: input.syncHostAppearance !== false,
+    brandName: typeof input.brandName === "string" && input.brandName.trim() !== "" ? input.brandName.trim() : DEFAULT_LOBSTER_UI_CONFIG.brandName,
+    customCssVars,
+    hiddenSettingsPages
+  };
+}
+function readSyncLobsterUiConfig(scope = globalThis) {
+  const bridge3 = getLobsterBridge(scope);
+  if (!bridge3) return normalizeLobsterUiConfig(null, false);
+  const raw = bridge3.uiConfig && typeof bridge3.uiConfig === "object" ? bridge3.uiConfig : null;
+  return normalizeLobsterUiConfig(raw, true);
+}
+function mapHostThemeToDsBot(theme) {
+  if (theme === "dark") return "dark";
+  if (theme === "light") return "light";
+  return void 0;
+}
+function mapHostLanguageToDsBot(lang) {
+  if (typeof lang !== "string") return null;
+  const lower = lang.trim().toLowerCase();
+  if (!lower) return null;
+  if (lower === "zh-tw" || lower === "zh-hk" || lower === "zh-mo" || lower.startsWith("zh-hant")) return "zh-TW";
+  if (lower.startsWith("zh")) return "zh";
+  if (lower.startsWith("en")) return "en";
+  if (lower.startsWith("ja")) return "ja";
+  if (lower.startsWith("ko")) return "ko";
+  if (lower.startsWith("es")) return "es";
+  if (lower.startsWith("fr")) return "fr";
+  if (lower.startsWith("de")) return "de";
+  return null;
+}
+function applyLobsterCssVars(root, cssVars) {
+  if (!root?.style || !cssVars || typeof cssVars !== "object") return () => {
+  };
+  const applied = [];
+  for (const [key, value] of Object.entries(cssVars)) {
+    if (!key.startsWith("--") || typeof value !== "string") continue;
+    root.style.setProperty(key, value);
+    applied.push(key);
+  }
+  return () => {
+    for (const key of applied) {
+      root.style.removeProperty(key);
+    }
+  };
+}
+function resolveAbsoluteFilePath(root, relativePath) {
+  const cleanRel = String(relativePath ?? "").trim();
+  if (!cleanRel) return "";
+  if (cleanRel.startsWith("/") || /^[A-Za-z]:[\\/]/u.test(cleanRel)) return cleanRel;
+  const cleanRoot = String(root ?? "").trim().replace(/[\\/]+$/u, "");
+  if (!cleanRoot) return cleanRel;
+  const sep = cleanRoot.includes("\\") && !cleanRoot.includes("/") ? "\\" : "/";
+  return `${cleanRoot}${sep}${cleanRel.replace(/^[\\/]+/u, "")}`;
+}
+
 // src/client/about.js
 var import_react74 = require("react");
 init_i18n();
@@ -86072,6 +86194,8 @@ function AboutPage({ useUpdate, actions, run: run2, Section: Section2, Row: Row4
     dshPhase === "installing" ? t("Updating…") : dshPhase === "failed" ? t("Try again") : t("Update")
   ) : null;
   const repo = update.repoUrl;
+  const lobsterConfig = readSyncLobsterUiConfig();
+  const hideStandaloneUpdater = lobsterConfig.embedded && lobsterConfig.hideStandaloneUpdater;
   return [
     (0, import_react74.createElement)(
       "div",
@@ -86080,10 +86204,10 @@ function AboutPage({ useUpdate, actions, run: run2, Section: Section2, Row: Row4
       (0, import_react74.createElement)(
         "div",
         { className: "bt-about-copy" },
-        (0, import_react74.createElement)("span", { className: "bt-about-name" }, "DS Bot"),
-        update.current ? (0, import_react74.createElement)("span", { className: "bt-about-version" }, t("Version {version}", { version: update.current })) : null
+        (0, import_react74.createElement)("span", { className: "bt-about-name" }, hideStandaloneUpdater ? lobsterConfig.brandName : "DS Bot"),
+        update.current ? (0, import_react74.createElement)("span", { className: "bt-about-version" }, hideStandaloneUpdater ? t("Powered by DS Bot {version} (Apache-2.0)", { version: update.current }) : t("Version {version}", { version: update.current })) : null
       ),
-      repo ? (0, import_react74.createElement)(
+      !hideStandaloneUpdater && repo ? (0, import_react74.createElement)(
         "a",
         {
           className: "bt-star",
@@ -86097,8 +86221,13 @@ function AboutPage({ useUpdate, actions, run: run2, Section: Section2, Row: Row4
         stars === null ? null : (0, import_react74.createElement)("span", { className: "bt-star-count" }, starCount(stars))
       ) : null
     ),
-    repo ? (0, import_react74.createElement)("p", { key: "ask", className: "bt-about-ask" }, t("If DS Bot helps you, a star on GitHub helps more people find it.")) : null,
-    (0, import_react74.createElement)(
+    !hideStandaloneUpdater && repo ? (0, import_react74.createElement)("p", { key: "ask", className: "bt-about-ask" }, t("If DS Bot helps you, a star on GitHub helps more people find it.")) : null,
+    hideStandaloneUpdater ? (0, import_react74.createElement)(
+      Section2,
+      { key: "updates", title: t("Updates"), settingId: "about-updates" },
+      (0, import_react74.createElement)(Row4, { label: t("Managed by LobsterAI"), hint: t("Updates are delivered together with the LobsterAI desktop app.") }),
+      dsh?.current ? (0, import_react74.createElement)(Row4, { label: "DeepSeek Harness", hint: t("Version {version}", { version: dsh.current }) }) : null
+    ) : (0, import_react74.createElement)(
       Section2,
       { key: "updates", title: t("Updates"), settingId: "about-updates" },
       (0, import_react74.createElement)(Row4, { label: "DS Bot", hint: ownRow?.hint ?? botHint(update) }, botControl, update.available && update.notesUrl ? (0, import_react74.createElement)("a", linkProps(update.notesUrl), t("What's new")) : null),
@@ -89009,6 +89138,30 @@ function CreateBot({ roster, actions, start, brief = "", onBack, canGoBack, onCr
   const [reading, readModels] = useAgentModels(actions);
   const [role, setRole] = (0, import_react81.useState)("");
   const [instructions, setInstructions] = (0, import_react81.useState)("");
+  const [lobsterAgents, setLobsterAgents] = (0, import_react81.useState)([]);
+  const [importedAgentId, setImportedAgentId] = (0, import_react81.useState)(null);
+  (0, import_react81.useEffect)(() => {
+    const bridge3 = getLobsterBridge();
+    if (!bridge3 || typeof bridge3.listLobsterAgents !== "function") return void 0;
+    let live2 = true;
+    void Promise.resolve(bridge3.listLobsterAgents()).then((agents) => {
+      if (!live2 || !Array.isArray(agents)) return;
+      setLobsterAgents(agents.filter((item) => item && typeof item.id === "string" && typeof item.name === "string" && item.name.trim() !== ""));
+    }).catch(() => {
+    });
+    return () => {
+      live2 = false;
+    };
+  }, []);
+  const applyLobsterAgent = (agent) => {
+    if (!agent) return;
+    const cleanName = agent.name.trim().slice(0, 40);
+    setName(freshBotName(roster, cleanName || t("New Bot")));
+    setRole(typeof agent.description === "string" ? agent.description.trim().slice(0, 24) : "");
+    const prompt = typeof agent.systemPrompt === "string" && agent.systemPrompt.trim() !== "" ? agent.systemPrompt.trim() : typeof agent.description === "string" ? agent.description.trim() : "";
+    setInstructions(prompt);
+    setImportedAgentId(agent.id);
+  };
   const local = mode === "local";
   const chosen = local ? agentModel : model;
   const chosenEffort = local ? agentEffort : effort;
@@ -89024,7 +89177,19 @@ function CreateBot({ roster, actions, start, brief = "", onBack, canGoBack, onCr
     setError("");
     setBusy(true);
     try {
-      const bot = await actions.createBot(createPayload({ name: finalName, look, image, model: chosen, effort: chosenEffort, brief, role: inline ? role : void 0, instructions: inline ? instructions : void 0, agentPreset: local ? void 0 : pickedPreset, ownLook, sectionId: start?.sectionId }));
+      const bot = await actions.createBot(createPayload({
+        name: finalName,
+        look,
+        image,
+        model: chosen,
+        effort: chosenEffort,
+        brief,
+        role: inline || importedAgentId !== null ? role : void 0,
+        instructions: inline || importedAgentId !== null ? instructions : void 0,
+        agentPreset: local ? void 0 : pickedPreset,
+        ownLook,
+        sectionId: start?.sectionId
+      }));
       onCreated(bot);
     } catch (failure) {
       setError(failure?.message ?? String(failure));
@@ -89111,6 +89276,24 @@ function CreateBot({ roster, actions, start, brief = "", onBack, canGoBack, onCr
       setImage(entry.image);
       setLibrary(false);
     } }) : null,
+    lobsterAgents.length > 0 ? (0, import_react81.createElement)(
+      "div",
+      { className: "bt-field bt-lobster-import" },
+      (0, import_react81.createElement)("span", { className: "bt-field-label" }, t("Import from LobsterAI experts")),
+      (0, import_react81.createElement)(
+        "div",
+        { className: "bt-lobster-import-list" },
+        lobsterAgents.map((agent) => (0, import_react81.createElement)("button", {
+          key: agent.id,
+          type: "button",
+          className: "bt-soft bt-soft-sm bt-lobster-import-chip",
+          "aria-pressed": importedAgentId === agent.id,
+          title: agent.description || agent.name,
+          onClick: () => applyLobsterAgent(agent)
+        }, agent.name))
+      ),
+      importedAgentId !== null ? (0, import_react81.createElement)("span", { className: "bt-note" }, t("Imported expert persona and instructions. You can customize the name or model before creating.")) : null
+    ) : null,
     (0, import_react81.createElement)(
       "label",
       { className: "bt-field" },
@@ -91855,7 +92038,21 @@ function PlatformTile({ platform, count, onOpen, disabled = false }) {
 function ImPage({ roster, actions }) {
   const readOnly = Boolean(roster?.readOnly);
   const [view, setView] = (0, import_react84.useState)(null);
+  const [activeLobsterIm, setActiveLobsterIm] = (0, import_react84.useState)([]);
   const { busy, error, run: run2 } = useRun();
+  (0, import_react84.useEffect)(() => {
+    const bridge3 = getLobsterBridge();
+    if (!bridge3 || typeof bridge3.listActiveImPlatforms !== "function") return void 0;
+    let live2 = true;
+    void Promise.resolve(bridge3.listActiveImPlatforms()).then((items) => {
+      if (!live2 || !Array.isArray(items)) return;
+      setActiveLobsterIm(items.filter((item) => typeof item === "string" && item.trim() !== ""));
+    }).catch(() => {
+    });
+    return () => {
+      live2 = false;
+    };
+  }, []);
   const list = roster.im?.connections ?? [];
   const statuses = roster.imStatus ?? {};
   const platforms = (roster.im?.platforms ?? []).map(platformOf);
@@ -91867,6 +92064,16 @@ function ImPage({ roster, actions }) {
   return (0, import_react84.createElement)(
     "div",
     { className: "bt-apps bt-im-page" },
+    activeLobsterIm.length > 0 ? (0, import_react84.createElement)(
+      "div",
+      { className: "bt-lobster-banner bt-lobster-banner-warn", role: "status" },
+      (0, import_react84.createElement)(
+        "div",
+        { className: "bt-lobster-banner-copy" },
+        (0, import_react84.createElement)("strong", null, t("Active IM channels in LobsterAI")),
+        (0, import_react84.createElement)("span", null, t("LobsterAI already runs IM connections for: {platforms}. Avoid reusing the same bot token or credentials here to prevent duplicate replies or disconnects.", { platforms: activeLobsterIm.join(", ") }))
+      )
+    ) : null,
     error ? (0, import_react84.createElement)("div", { className: "bt-im-banner", role: "alert" }, hostText(error)) : null,
     waiting.length > 0 ? (0, import_react84.createElement)(
       "section",
@@ -99490,13 +99697,40 @@ function ProvidersPage({ actions, roster, Section: Section2 }) {
   if (!view.available) return (0, import_react98.createElement)("p", { className: "bt-set-hint" }, t("This DSH cannot set up model providers."));
   const open = (id) => actions.openSettings("models", `provider:${id}`);
   const addBtn = view.addable.length > 0 || view.protocols?.length > 0 ? (0, import_react98.createElement)("button", { type: "button", className: "bt-soft bt-soft-sm bt-with-icon", "data-tour": "provider-add", onClick: () => actions.openSettings("models", "add") }, (0, import_react98.createElement)(PlusIcon), t("Add a provider")) : null;
-  return (0, import_react98.createElement)(
-    Section2,
-    { title: t("Model providers · {count}", { count: view.providers.length }), action: addBtn, tour: "provider-list", className: "bt-pv-list" },
-    view.providers.map((provider) => (0, import_react98.createElement)(ProviderRow, { key: provider.id, provider, roster, onOpen: () => open(provider.id) }))
+  const lobsterBridge = getLobsterBridge();
+  const syncedProviderIds = new Set(
+    (roster?.models ?? []).filter((model) => model?.provider && !view.providers.some((p) => p.id === model.provider)).map((model) => model.provider)
   );
+  const syncedModelCount = (roster?.models ?? []).filter((model) => syncedProviderIds.has(model.provider)).length;
+  const lobsterBanner = lobsterBridge ? (0, import_react98.createElement)(
+    "div",
+    { className: "bt-lobster-banner", role: "status" },
+    (0, import_react98.createElement)(
+      "div",
+      { className: "bt-lobster-banner-copy" },
+      (0, import_react98.createElement)("strong", null, t("Synced with LobsterAI models")),
+      (0, import_react98.createElement)("span", null, syncedModelCount > 0 ? t("{count} model(s) from LobsterAI are ready to use. You can also add extra providers below.", { count: syncedModelCount }) : t("Models configured in LobsterAI sync here automatically. You can also add extra providers below."))
+    ),
+    typeof lobsterBridge.openLobsterSettings === "function" ? (0, import_react98.createElement)("button", {
+      type: "button",
+      className: "bt-soft bt-soft-sm",
+      onClick: () => {
+        void Promise.resolve(lobsterBridge.openLobsterSettings("model")).catch(() => {
+        });
+      }
+    }, t("Manage in LobsterAI")) : null
+  ) : null;
+  return [
+    lobsterBanner,
+    (0, import_react98.createElement)(
+      Section2,
+      { key: "providers", title: t("Model providers · {count}", { count: view.providers.length }), action: addBtn, tour: "provider-list", className: "bt-pv-list" },
+      view.providers.map((provider) => (0, import_react98.createElement)(ProviderRow, { key: provider.id, provider, roster, onOpen: () => open(provider.id) }))
+    )
+  ];
 }
 function SponsoredTag() {
+  if (readSyncLobsterUiConfig().hideSponsors) return null;
   return (0, import_react98.createElement)("span", { className: "bt-tag bt-pv-sponsored" }, t("Sponsored"));
 }
 function ProviderRow({ provider, roster, onOpen }) {
@@ -104184,7 +104418,9 @@ function SettingsDialog({ page, id, roster, actions: hostActions, useUpdate, lea
   const hasWebSearch = hasSection(dsh, "web-search");
   const hasEngineDiagnostics = hasSection(dsh, "engine-diagnostics");
   const ownWindow = dsh?.ownWindow ?? dsh === void 0;
-  const pageAvailable = (key) => (key !== "models" || actions.providers !== void 0) && (key !== "deepseek-services" || actions.deepseekServices !== void 0) && (key !== "account" || hasAnyAccount) && (key !== "web-search" || hasWebSearch) && (key !== "shortcuts" || ownWindow);
+  const lobsterConfig = readSyncLobsterUiConfig();
+  const hiddenLobsterPages = new Set(lobsterConfig.hiddenSettingsPages);
+  const pageAvailable = (key) => !(lobsterConfig.embedded && hiddenLobsterPages.has(key)) && (key !== "models" || actions.providers !== void 0) && (key !== "deepseek-services" || actions.deepseekServices !== void 0) && (key !== "account" || hasAnyAccount) && (key !== "web-search" || hasWebSearch) && (key !== "shortcuts" || ownWindow);
   const groups = (0, import_react104.useMemo)(() => NAV_GROUPS.map((group) => ({
     ...group,
     pages: group.pages.filter(([key]) => pageAvailable(key))

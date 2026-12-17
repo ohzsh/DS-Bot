@@ -1,4 +1,4 @@
-import { createElement as h, useRef, useState } from 'react'
+import { createElement as h, useEffect, useRef, useState } from 'react'
 import { BotMark } from './mark.js'
 import { CharacterGrid } from './bot-settings.js'
 import { AvatarLibraryPanel, avatarImage } from './avatar-library.js'
@@ -13,6 +13,7 @@ import { ModelMenu, useAgentModels } from './model-menu.js'
 import { CliList, ReadingModels, RunModeSwitch, useLocalAgents } from './agent-cards.js'
 import { agentAvatar, modelsFor, routeOf } from './agent-routes.js'
 import { hostText, t } from './i18n.js'
+import { getLobsterBridge } from './lobster-embed.js'
 import { nameProblem } from '../shared/mentions.js'
 
 const pick = list => list[Math.floor(Math.random() * list.length)]
@@ -49,6 +50,29 @@ export function CreateBot({ roster, actions, start, brief = '', onBack, canGoBac
   const [reading, readModels] = useAgentModels(actions)
   const [role, setRole] = useState('')
   const [instructions, setInstructions] = useState('')
+  const [lobsterAgents, setLobsterAgents] = useState([])
+  const [importedAgentId, setImportedAgentId] = useState(null)
+  useEffect(() => {
+    const bridge = getLobsterBridge()
+    if (!bridge || typeof bridge.listLobsterAgents !== 'function') return undefined
+    let live = true
+    void Promise.resolve(bridge.listLobsterAgents()).then((agents) => {
+      if (!live || !Array.isArray(agents)) return
+      setLobsterAgents(agents.filter(item => item && typeof item.id === 'string' && typeof item.name === 'string' && item.name.trim() !== ''))
+    }).catch(() => {})
+    return () => { live = false }
+  }, [])
+  const applyLobsterAgent = (agent) => {
+    if (!agent) return
+    const cleanName = agent.name.trim().slice(0, 40)
+    setName(freshBotName(roster, cleanName || t('New Bot')))
+    setRole(typeof agent.description === 'string' ? agent.description.trim().slice(0, 24) : '')
+    const prompt = typeof agent.systemPrompt === 'string' && agent.systemPrompt.trim() !== ''
+      ? agent.systemPrompt.trim()
+      : (typeof agent.description === 'string' ? agent.description.trim() : '')
+    setInstructions(prompt)
+    setImportedAgentId(agent.id)
+  }
   const local = mode === 'local'
   const chosen = local ? agentModel : model
   const chosenEffort = local ? agentEffort : effort
@@ -64,7 +88,19 @@ export function CreateBot({ roster, actions, start, brief = '', onBack, canGoBac
     setError('')
     setBusy(true)
     try {
-      const bot = await actions.createBot(createPayload({ name: finalName, look, image, model: chosen, effort: chosenEffort, brief, role: inline ? role : undefined, instructions: inline ? instructions : undefined, agentPreset: local ? undefined : pickedPreset, ownLook, sectionId: start?.sectionId }))
+      const bot = await actions.createBot(createPayload({
+        name: finalName,
+        look,
+        image,
+        model: chosen,
+        effort: chosenEffort,
+        brief,
+        role: (inline || importedAgentId !== null) ? role : undefined,
+        instructions: (inline || importedAgentId !== null) ? instructions : undefined,
+        agentPreset: local ? undefined : pickedPreset,
+        ownLook,
+        sectionId: start?.sectionId,
+      }))
       onCreated(bot)
     } catch (failure) {
       setError(failure?.message ?? String(failure))
@@ -118,6 +154,18 @@ export function CreateBot({ roster, actions, start, brief = '', onBack, canGoBac
         h('input', { ref: fileRef, type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif', hidden: true, onChange: (event) => { const file = event.target.files?.[0]; event.target.value = ''; upload(file) } }))),
     // The library is a block of its own under the look, not a part of the button row.
     library ? h(AvatarLibraryPanel, { actions, onPick: entry => { setImage(entry.image); setLibrary(false) } }) : null,
+    lobsterAgents.length > 0 ? h('div', { className: 'bt-field bt-lobster-import' },
+      h('span', { className: 'bt-field-label' }, t('Import from LobsterAI experts')),
+      h('div', { className: 'bt-lobster-import-list' },
+        lobsterAgents.map(agent => h('button', {
+          key: agent.id,
+          type: 'button',
+          className: 'bt-soft bt-soft-sm bt-lobster-import-chip',
+          'aria-pressed': importedAgentId === agent.id,
+          title: agent.description || agent.name,
+          onClick: () => applyLobsterAgent(agent),
+        }, agent.name))),
+      importedAgentId !== null ? h('span', { className: 'bt-note' }, t('Imported expert persona and instructions. You can customize the name or model before creating.')) : null) : null,
     h('label', { className: 'bt-field' },
       h('span', { className: 'bt-field-label' }, t('Name')),
       h('input', {
