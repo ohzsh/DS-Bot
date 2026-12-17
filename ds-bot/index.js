@@ -134,6 +134,73 @@ export function createRuntime(ctx, config = {}, codeMode) {
   // A live Agent can be scoped before the last module has added its tools (the memory
   // module starts a load during install): complete the scope now that every tool is in.
   rt.syncScopedTools?.()
+  // Expose a clean read/dispatch Cordis bridge for host integrations (e.g. LobsterAI
+  // fusion bridge) without leaking mutable internal runtime objects.
+  if (typeof ctx.provide === 'function') {
+    const resolveSessionMeta = (sessionId) => {
+      if (typeof sessionId !== 'string' || sessionId === '') return null
+      const bot = rt.botOf?.(sessionId)
+      if (bot !== undefined) {
+        return {
+          botId: bot.id,
+          botName: bot.name ?? '',
+          cwd: bot.workDir || rt.workDirOf?.(bot.id) || '',
+        }
+      }
+      const room = rt.roomOf?.(sessionId)
+      if (room !== undefined) {
+        return {
+          roomId: room.id,
+          roomName: room.name ?? '',
+          cwd: room.workDir || '',
+        }
+      }
+      return null
+    }
+    const readRosterSnapshot = () => {
+      const bots = Object.values(rt.state?.bots ?? {})
+        .filter(bot => bot && typeof bot.id === 'string')
+        .map(bot => ({
+          id: bot.id,
+          name: bot.name ?? '',
+          role: bot.role ?? '',
+          main: rt.isMain?.(bot.id) === true || rt.state?.mainBotId === bot.id,
+          sessionId: bot.sessionId ?? bot.id,
+          ...(typeof bot.color === 'string' ? { color: bot.color } : {}),
+          ...(typeof bot.workDir === 'string' && bot.workDir ? { workDir: bot.workDir } : {}),
+        }))
+      const rooms = Object.values(rt.state?.rooms ?? {})
+        .filter(room => room && typeof room.id === 'string')
+        .map(room => ({
+          id: room.id,
+          name: room.name ?? '',
+          sessionId: room.sessionId ?? room.id,
+        }))
+      return {
+        mainBotId: rt.state?.mainBotId ?? bots.find(b => b.main)?.id ?? bots[0]?.id ?? null,
+        bots,
+        rooms,
+      }
+    }
+    ctx.provide('dsBotHostBridge', Object.freeze({
+      home: rt.home,
+      listRoster: async () => {
+        await rt.bootstrap?.()
+        return readRosterSnapshot()
+      },
+      readRosterSnapshot,
+      createBot: async (params) => {
+        await rt.bootstrap?.()
+        return rt.createBot?.(params)
+      },
+      sendUser: async (params) => {
+        await rt.bootstrap?.()
+        return rt.sendUser?.(params)
+      },
+      resolveSessionMeta,
+      onStateSaved: listener => (typeof rt.onSaved === 'function' ? rt.onSaved(listener) : () => {}),
+    }))
+  }
   // dsh can load this plugin again in place, its files replaced while it runs: dsh
   // keeps the turns and child agents it had, while this runtime starts with empty
   // maps. Adopt them now, so Stop, the group view and a late child settle still see

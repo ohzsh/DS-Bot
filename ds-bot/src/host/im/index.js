@@ -3244,8 +3244,9 @@ export function install(rt) {
     const run = syncing.then(async () => {
       if (stopped) return
       const conns = connections()
+      const builtinImDisabled = process.env.DS_BOT_DISABLE_BUILTIN_IM === '1'
       for (const conn of Object.values(conns)) {
-        const wants = stopped !== true && !removingConnections.has(conn.id) && !swappingConnections.has(conn.id) && adapters[conn.platform] !== undefined && conn.enabled !== false
+        const wants = !builtinImDisabled && stopped !== true && !removingConnections.has(conn.id) && !swappingConnections.has(conn.id) && adapters[conn.platform] !== undefined && conn.enabled !== false
           && rt.readOnly() === undefined && hasSecrets(conn)
         if (wants && !runners.has(conn.id)) {
           const allowRetry = retryRecovery === true || retryRecoveryId === conn.id
