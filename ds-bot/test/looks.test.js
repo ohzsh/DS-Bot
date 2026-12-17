@@ -9,11 +9,13 @@ const ids = Array.from({ length: 3000 }, (_, index) => `session-${index.toString
 
 test('a Bot with no look of its own never gets the whale, gray, brown, or black', () => {
   assert.ok(!DEFAULT_SHAPES.includes('whale'))
-  assert.equal(DEFAULT_SHAPES.length, 15)
-  // Surviving default slots stay at their original indices so existing Bots keep their shapes.
-  for (const [index, id] of [[0, 'star'], [1, 'moon'], [3, 'octopus'], [10, 'gumdrop'], [11, 'peanut'], [12, 'bunny'], [13, 'kitty'], [14, 'acorn']]) {
-    assert.equal(DEFAULT_SHAPES[index], id)
-  }
+  assert.equal(DEFAULT_SHAPES.length, 19)
+  assert.deepEqual(DEFAULT_SHAPES, [
+    'octopus', 'starfish', 'jellyfish', 'crab', 'dolphin',
+    'turtle', 'puffer', 'seal', 'penguin', 'shark',
+    'manta', 'squid', 'seahorse', 'narwhal', 'scallop',
+    'fish', 'conch', 'lobster', 'coral',
+  ])
   for (const color of ['gray', 'brown', 'black', 'aurora']) assert.ok(!DEFAULT_COLORS.includes(color), color)
   const shapes = new Set(ids.map(defaultShape))
   const colors = new Set(ids.map(defaultColor))
@@ -21,29 +23,41 @@ test('a Bot with no look of its own never gets the whale, gray, brown, or black'
   assert.deepEqual([...colors].sort(), [...DEFAULT_COLORS].sort())
 })
 
-test('redesigned characters render flat 3/4 silhouettes, keep a 20-shape picker, and alias replaced keys', () => {
+test('ocean characters render pure solid 3/4 silhouettes, keep a 20-shape picker, and alias retired keys', () => {
   assert.equal(PICKER_SHAPES.length, 20)
-  for (const retired of ['zed', 'wave', 'hex', 'cushion', 'ring', 'gem', 'magnet', 'dolphin', 'turtle', 'crab', 'puffer', 'jelly', 'starfish', 'seahorse']) {
+  for (const retired of ['zed', 'wave', 'hex', 'cushion', 'ring', 'gem', 'magnet', 'star', 'moon', 'cloud', 'spark', 'bear', 'puppy', 'kitty', 'bunny', 'sprout', 'bloom', 'acorn', 'squircle', 'gumdrop', 'peanut', 'saucer', 'beacon', 'pebbles', 'plus', 'jelly']) {
     assert.ok(!PICKER_SHAPES.includes(retired), `${retired} should stay out of PICKER_SHAPES`)
   }
-  for (const added of ['moon', 'cloud', 'spark', 'bear', 'puppy', 'octopus', 'sprout', 'bloom', 'squircle']) {
-    assert.ok(PICKER_SHAPES.includes(added), `${added} should appear in PICKER_SHAPES`)
-    assert.ok(Object.hasOwn(SHAPES, added), `${added} should exist in SHAPES`)
-    const markup = characterMarkup(added, 'blue')
-    assert.ok(!markup.includes('fill-opacity=".07"'), `${added} should not render a fake-3D shade overlay`)
+  for (const marine of ['whale', 'octopus', 'starfish', 'jellyfish', 'crab', 'dolphin', 'turtle', 'puffer', 'seal', 'penguin', 'shark', 'manta', 'squid', 'seahorse', 'narwhal', 'scallop', 'fish', 'conch', 'lobster', 'coral']) {
+    assert.ok(PICKER_SHAPES.includes(marine), `${marine} should appear in PICKER_SHAPES`)
+    assert.ok(Object.hasOwn(SHAPES, marine), `${marine} should exist in SHAPES`)
+    const markup = characterMarkup(marine, 'blue')
+    assert.ok(!markup.includes('fill-opacity=".07"'), `${marine} should not render a fake-3D shade overlay`)
   }
   const expectedAliases = {
-    zed: 'bear',
+    star: 'starfish',
+    moon: 'dolphin',
+    cloud: 'puffer',
+    spark: 'squid',
+    bear: 'seal',
+    puppy: 'narwhal',
+    kitty: 'penguin',
+    bunny: 'seahorse',
+    sprout: 'coral',
+    bloom: 'scallop',
+    acorn: 'turtle',
+    squircle: 'crab',
+    gumdrop: 'jellyfish',
+    peanut: 'conch',
+    saucer: 'manta',
+    beacon: 'shark',
+    pebbles: 'fish',
+    plus: 'lobster',
+    zed: 'seal',
     wave: 'octopus',
-    hex: 'bloom',
-    cushion: 'squircle',
-    dolphin: 'whale',
-    turtle: 'acorn',
-    crab: 'octopus',
-    puffer: 'cloud',
-    jelly: 'octopus',
-    starfish: 'star',
-    seahorse: 'whale',
+    hex: 'scallop',
+    cushion: 'crab',
+    jelly: 'jellyfish',
   }
   assert.deepEqual(SHAPE_ALIASES, expectedAliases)
   for (const [legacy, target] of Object.entries(expectedAliases)) {
@@ -60,6 +74,7 @@ test('redesigned characters render flat 3/4 silhouettes, keep a 20-shape picker,
   }
   // The desktop start-window rig reads whale.shade and whale.light directly.
   assert.ok(CHARACTERS.whale.shade && CHARACTERS.whale.light)
+  assert.ok(!CHARACTERS.whale.paints, 'Chief whale stays pure solid ink without a white belly decal')
   assert.ok(!characterMarkup('whale', 'deepseek').includes('fill-opacity=".07"'))
 })
 

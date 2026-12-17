@@ -63,16 +63,16 @@ function rig() {
     + `<path d="${whale.shade}" fill="#000" fill-opacity=".14"/>`
     + `<path d="${whale.light}" fill="#fff" fill-opacity=".16"/></g>`
   layers = wrap(layers, 'w-body', `<path d="${whale.body}"`)
-  layers = wrap(layers, 'w-belly', `<path d="${whale.paints[0][0]}"`)
+  if (whale.paints?.length) layers = wrap(layers, 'w-belly', `<path d="${whale.paints[0][0]}"`)
   layers = wrap(layers, 'w-shade', `<path d="${whale.shade}"`)
   layers = wrap(layers, 'w-light', `<path d="${whale.light}"`)
   layers = layers.replace('<g fill-rule="evenodd">', '<g id="whale-layers" fill-rule="evenodd">')
   // The cut runs from the notch behind the upper fluke down through the bottom contour at the
-  // pivot (27.9, 61.1), where the tail turns. The tail copy reaches 4 units past the cut under
+  // pivot (29, 54.4), where the tail turns. The tail copy reaches 4 units past the cut under
   // the torso, so tipping the flukes opens no gap; at rest the two copies draw the plain whale.
-  const top = [32.45, 52.05]
-  const bottom = [23.35, 70.15]
-  const pivot = [27.9, 61.1]
+  const top = [32.0, 46.8]
+  const bottom = [26.0, 62.0]
+  const pivot = [29.0, 54.4]
   const length = Math.hypot(bottom[0] - top[0], bottom[1] - top[1])
   const normal = [-(bottom[1] - top[1]) / length, (bottom[0] - top[0]) / length]
   const notch = [top[0] - normal[0] * 4, top[1] - normal[1] * 4].map(n => n.toFixed(2))

@@ -1004,11 +1004,11 @@ export const ZH = {
   'Manage models': '管理模型',
 
   // Shapes
-  Whale: '鲸鱼', Star: '星星', Moon: '月亮', Cloud: '云朵', Spark: '火苗', Bear: '小熊', Puppy: '小狗',
-  Squircle: '圆角方', Blossom: '花朵', Octopus: '章鱼',
-  Gumdrop: '软糖', Peanut: '花生', Saucer: '飞碟', Sprout: '嫩芽', Bunny: '兔子',
-  Kitty: '小猫', Beacon: '灯塔', Plus: '加号', Magnet: '磁铁', Acorn: '橡果', Pebbles: '石子',
-  Ring: '圆环', Gem: '宝石',
+  Whale: '鲸鱼', Octopus: '章鱼', Starfish: '海星', Jellyfish: '水母', Crab: '螃蟹',
+  Dolphin: '海豚', Turtle: '海龟', Puffer: '河豚', Seal: '海豹', Penguin: '企鹅',
+  Shark: '鲨鱼', Manta: '鳐鱼', Squid: '鱿鱼', Seahorse: '海马', Narwhal: '独角鲸',
+  Scallop: '扇贝', Fish: '小鱼', Conch: '海螺', Lobster: '龙虾', Coral: '珊瑚',
+  Magnet: '磁铁', Ring: '圆环', Gem: '宝石',
 
   // Colors
   Black: '黑', Brown: '棕', Red: '红', Orange: '橙', Yellow: '黄', Green: '绿', Cyan: '青', Blue: '蓝',

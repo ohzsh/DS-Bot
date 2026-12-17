@@ -14,12 +14,12 @@ const CENTER = BOX / 2
 const WHALE = { shape: 'whale', color: 'deepseek', size: 300 }
 // Clockwise from the top.
 const RING = [
-  { shape: 'star', color: 'aurora' },
+  { shape: 'starfish', color: 'aurora' },
   { shape: 'octopus', color: 'rose' },
-  { shape: 'squircle', color: 'tangerine' },
-  { shape: 'moon', color: 'yellow' },
-  { shape: 'bloom', color: 'violet' },
-  { shape: 'bear', color: 'brown' },
+  { shape: 'crab', color: 'tangerine' },
+  { shape: 'dolphin', color: 'sky' },
+  { shape: 'jellyfish', color: 'violet' },
+  { shape: 'turtle', color: 'green' },
 ]
 const RING_SIZE = 116
 const RING_RADIUS = 228

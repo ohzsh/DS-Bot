@@ -198,8 +198,29 @@ console.log(`export const CHARACTERS = {\n${block}\n}`)
 
 const out = process.argv.indexOf('--preview')
 if (out > 0) {
-  const colors = ['#A27952', '#FF3E51', '#FF781C', '#FFAF38', '#00C972', '#1CC3B0', '#2A92FE', '#A97EFE', '#FF5EB1', '#959595']
-  const INK = { whale: '#4D6BFE', star: '#0AA8D6', moon: '#FFAF38', cloud: '#38BDF8', spark: '#FF781C', bear: '#A27952', puppy: '#D98A4E', octopus: '#FF3E51', sprout: '#00C972', bloom: '#A97EFE', squircle: '#FF6900' }
+  const colors = ['#4D6BFE', '#FF3E51', '#FF6B1A', '#FFB020', '#10B981', '#06B6D4', '#2563EB', '#8B5CF6', '#F43F85', '#0AA8D6']
+  const INK = {
+    whale: '#4D6BFE',
+    octopus: '#F43F85',
+    starfish: '#FFB020',
+    jellyfish: '#8B5CF6',
+    crab: '#FF3E51',
+    dolphin: '#06B6D4',
+    turtle: '#10B981',
+    puffer: '#FF6B1A',
+    seal: '#2563EB',
+    penguin: '#141416',
+    shark: '#0AA8D6',
+    manta: '#8B5CF6',
+    squid: '#F43F85',
+    seahorse: '#FFB020',
+    narwhal: '#06B6D4',
+    scallop: '#FF6B1A',
+    fish: '#FF3E51',
+    conch: '#10B981',
+    lobster: '#FF3E51',
+    coral: '#F43F85',
+  }
   let serial = 0
   const mark = (c, color, size) => {
     serial += 1

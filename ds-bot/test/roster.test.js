@@ -509,6 +509,36 @@ test('a team from before the whale was stored gets it once, on its first Main Bo
   assert.equal(team.w2.color, undefined)
 })
 
+test('ocean migration restores Chief whale from a retired non-ocean shape while keeping custom photos', async (t) => {
+  const retiredChief = {
+    ...OLD_TEAM,
+    whaleStored: true,
+    bots: {
+      m1: { id: 'm1', sessionId: 'm1', name: 'Chief', role: 'Chief of Staff', instructions: '', createdAt: 1, color: 'deepseek', avatar: { shape: 'cloud' } },
+      w2: { id: 'w2', sessionId: 'w2', name: 'Writer', role: '写作', instructions: '', createdAt: 2 },
+    },
+  }
+  const first = start(retiredChief)
+  t.after(first.stop)
+  const migratedBots = Object.fromEntries((await first.call('state', {})).value.bots.map(bot => [bot.id, bot]))
+  assert.deepEqual(migratedBots.m1.avatar, { shape: 'whale' })
+  assert.equal(migratedBots.m1.color, 'deepseek')
+  assert.equal(JSON.parse(readFileSync(join(first.home, 'state.json'), 'utf8')).oceanWhaleMigrated, true)
+
+  const photoChief = {
+    ...OLD_TEAM,
+    whaleStored: true,
+    bots: {
+      m1: { id: 'm1', sessionId: 'm1', name: 'Chief', role: 'Chief of Staff', instructions: '', createdAt: 1, color: 'deepseek', avatar: { shape: 'cloud', image: 'data:image/png;base64,AA==' } },
+    },
+  }
+  const second = start(photoChief)
+  t.after(second.stop)
+  const keptBots = Object.fromEntries((await second.call('state', {})).value.bots.map(bot => [bot.id, bot]))
+  assert.equal(keptBots.m1.avatar.image, 'data:image/png;base64,AA==')
+  assert.equal(keptBots.m1.avatar.shape, 'cloud')
+})
+
 test('another Bot takes the Main Bot place in one step', async (t) => {
   const { call, stop } = start()
   t.after(stop)

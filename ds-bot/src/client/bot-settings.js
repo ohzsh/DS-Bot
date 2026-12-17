@@ -1,6 +1,6 @@
 import { createElement as h, Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { paintCss } from './inks.js'
-import { CHARACTERS, PICKER_SHAPES, CHARACTER_COLORS, SHAPES, hasShape, shapeOf, bodyOf, maskBox, holes, nextMarkSerial } from './characters.js'
+import { CHARACTERS, MAIN_LOOK, PICKER_SHAPES, CHARACTER_COLORS, SHAPES, hasShape, shapeOf, bodyOf, maskBox, holes, nextMarkSerial } from './characters.js'
 import { isMainOf } from './sources.js'
 import { PencilIcon, ChevronRightIcon } from './icons.js'
 import { lookOf, BotMark } from './mark.js'
@@ -121,8 +121,8 @@ export function CharacterGrid({ look, hasPhoto = false, onShape, onColor }) {
 
 // The avatar editor: the Bot tab picks a character (every click saves), the
 // Upload tab takes a photo, the Library tab picks one the user imported before, and
-// Reset returns to the look the Bot id gives.
-export function AvatarEditor({ bot, room, actions, run, onClose, leaving = false }) {
+// Reset returns the Main Bot to the Chief whale or another Bot to its id-derived look.
+export function AvatarEditor({ bot, room, main = false, actions, run, onClose, leaving = false }) {
   const look = room ? { image: room.avatar?.image } : lookOf(bot)
   const [tab, setTab] = useState(room || look.image ? 'upload' : 'bot')
   const [over, setOver] = useState(false)
@@ -133,7 +133,9 @@ export function AvatarEditor({ bot, room, actions, run, onClose, leaving = false
     : actions.updateBot(bot.id, { avatar: { ...(bot.avatar ?? {}), image } })
   const reset = () => room
     ? actions.updateRoom(room.id, { avatar: null })
-    : actions.updateBot(bot.id, { avatar: null, color: null })
+    : main
+      ? actions.updateBot(bot.id, { avatar: { shape: MAIN_LOOK.shape }, color: MAIN_LOOK.color })
+      : actions.updateBot(bot.id, { avatar: null, color: null })
   const upload = (file) => {
     if (file) void run(avatarImage(file).then(savePhoto))
   }
@@ -258,7 +260,7 @@ export function BotSettingsForm({ bot, roster, actions, run, drawer = false }) {
         h('button', { type: 'button', className: 'bt-avatar-trigger', disabled: readOnly, 'aria-label': t('Edit Bot avatar'), 'aria-expanded': editing && !readOnly, onClick: () => { if (!readOnly) setEditing(value => !value) } },
           h(BotMark, { bot, size: 64, live: true }),
           h('span', { className: 'bt-avatar-pencil', 'aria-hidden': true }, h(PencilIcon))),
-        editorShown ? h(AvatarEditor, { bot, actions, run, onClose: closeEditor, leaving: editorLeaving }) : null),
+        editorShown ? h(AvatarEditor, { bot, main: isMainBot, actions, run, onClose: closeEditor, leaving: editorLeaving }) : null),
       h('div', { className: 'bt-bs-who' },
         h('span', { className: 'bt-bs-name' }, bot.name),
         h('span', { className: 'bt-bs-sub' }, [bot.role, isMainBot ? t('Main Bot') : ''].filter(Boolean).join(' · ') || t('Bot')))),

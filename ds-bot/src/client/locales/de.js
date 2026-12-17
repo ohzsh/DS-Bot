@@ -1116,11 +1116,11 @@ export const DE = {
   'Manage models': 'Modelle verwalten',
 
   // Shapes
-  Whale: 'Wal', Star: 'Stern', Moon: 'Mond', Cloud: 'Wolke', Spark: 'Funke', Bear: 'Bär', Puppy: 'Welpe',
-  Squircle: 'Squircle', Blossom: 'Blüte', Octopus: 'Oktopus',
-  Gumdrop: 'Fruchtgummi', Peanut: 'Erdnuss', Saucer: 'Untertasse', Sprout: 'Keimling', Bunny: 'Hase',
-  Kitty: 'Kätzchen', Beacon: 'Leuchtfeuer', Plus: 'Plus', Magnet: 'Magnet', Acorn: 'Eichel', Pebbles: 'Kiesel',
-  Ring: 'Ring', Gem: 'Edelstein',
+  Whale: 'Wal', Octopus: 'Oktopus', Starfish: 'Seestern', Jellyfish: 'Qualle', Crab: 'Krabbe',
+  Dolphin: 'Delfin', Turtle: 'Schildkröte', Puffer: 'Kugelfisch', Seal: 'Robbe', Penguin: 'Pinguin',
+  Shark: 'Hai', Manta: 'Manta', Squid: 'Tintenfisch', Seahorse: 'Seepferdchen', Narwhal: 'Narwal',
+  Scallop: 'Jakobsmuschel', Fish: 'Fisch', Conch: 'Muschelhorn', Lobster: 'Hummer', Coral: 'Koralle',
+  Magnet: 'Magnet', Ring: 'Ring', Gem: 'Edelstein',
 
   // Colors
   Black: 'Schwarz', Brown: 'Braun', Red: 'Rot', Orange: 'Orange', Yellow: 'Gelb', Green: 'Grün', Cyan: 'Cyan', Blue: 'Blau',

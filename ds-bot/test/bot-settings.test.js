@@ -468,6 +468,29 @@ test('CharacterGrid stays a flat 20-button grid for legacy and aliased Bot shape
   }
   const afterUnregister = walk(CharacterGrid({ look: { shape: 'ring', color: 'blue' }, onShape() {}, onColor() {} })).filter(node => node.props?.className === 'bt-shape')
   assert.equal(afterUnregister.length, 20)
+
+  // Reset restores the Main Bot to the Chief whale + deepseek blue, and clears ordinary Bots.
+  const resetWrites = []
+  const mainResetBtn = walk(AvatarEditor({
+    bot: { id: 'chief', name: 'Chief', avatar: { shape: 'puffer' }, color: 'blue' },
+    main: true,
+    actions: { updateBot: (id, patch) => resetWrites.push([id, patch]) },
+    run: v => v,
+    onClose() {},
+  })).find(node => node.props?.className?.includes('bt-avedit-reset'))
+  mainResetBtn.props.onClick()
+  const peerResetBtn = walk(AvatarEditor({
+    bot: { id: 'peer', name: 'Peer', avatar: { shape: 'crab' }, color: 'red' },
+    main: false,
+    actions: { updateBot: (id, patch) => resetWrites.push([id, patch]) },
+    run: v => v,
+    onClose() {},
+  })).find(node => node.props?.className?.includes('bt-avedit-reset'))
+  peerResetBtn.props.onClick()
+  assert.deepEqual(JSON.parse(JSON.stringify(resetWrites)), [
+    ['chief', { avatar: { shape: 'whale' }, color: 'deepseek' }],
+    ['peer', { avatar: null, color: null }],
+  ])
 })
 
 test('deleting a Bot lists the groups it leaves without an admin', () => {
