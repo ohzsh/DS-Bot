@@ -769,7 +769,9 @@ export function SettingsDialog({ page, id, roster, actions: hostActions, useUpda
   const atHome = shown === 'overview'
   const label = section ? section.label : creatingBot ? t('New Bot') : enginePlugins ? t('Engine plugins') : atHome && narrowNav ? t('Settings') : t(activeGroup.label)
   // Phone width: the rail hides and Overview lists the pages, so each page leads back there.
-  const back = bot || creatingBot ? t('Back to Bots') : room ? t('Back to group chats') : usageFocus ? t('All usage') : providerRoute ? t('Back to models') : enginePlugins ? t('Back to Plugins') : narrowNav && !atHome ? t('Settings') : null
+  // In LobsterAI embedded pane-only mode, the host Settings sidebar owns top-level navigation.
+  const paneOnly = isLobsterSettingsPaneMode()
+  const back = bot || creatingBot ? t('Back to Bots') : room ? t('Back to group chats') : usageFocus ? t('All usage') : providerRoute ? t('Back to models') : enginePlugins ? t('Back to Plugins') : !paneOnly && narrowNav && !atHome ? t('Settings') : null
   const goBack = () => {
     pendingSettingRef.current = null
     clearSearchHighlight()

@@ -79,6 +79,13 @@ export function NotificationWatcher({ useSessions, useSessionStatus, useRoster, 
         actionsRef.current?.closeSettings?.()
         return
       }
+      if (parsed.paneOnly) {
+        actionsRef.current?.closePalette?.()
+        actionsRef.current?.closeInbox?.()
+        actionsRef.current?.closeNewChat?.()
+        actionsRef.current?.closeMemory?.()
+        actionsRef.current?.closeMenu?.()
+      }
       actionsRef.current?.openSettings?.(parsed.page)
     })
     return () => {

@@ -306,7 +306,7 @@ function ClassicTitleToggle({ hidden, onToggle }) {
     'aria-label': label,
     title: label,
     onClick: onToggle,
-  }, h(SidebarIcon)), document.body)
+  }, h(SidebarIcon, { collapsed: hidden })), document.body)
 }
 
 const noConn = () => null
@@ -1232,7 +1232,7 @@ export function App({ initialTeam } = {}) {
       ref: mobileMenuRef,
       type: 'button', className: 'dsb-mobile-menu', 'aria-label': t('Expand sidebar'), 'aria-expanded': false,
       onClick: openDrawer,
-    }, h(SidebarIcon)) : null,
+    }, h(SidebarIcon, { collapsed: true })) : null,
     sidebarPanel ? h(ChatErrorBoundary, { name: 'sidebar-panel', resetKey: sidebarPanel.key, variant: 'pane', actions },
       h(SidebarMainPanel, { entry: sidebarPanel, onClose: closeSidebarPanel })) : null,
     h('div', { className: 'dsb-conversation-seat', hidden: sidebarPanelOpen },

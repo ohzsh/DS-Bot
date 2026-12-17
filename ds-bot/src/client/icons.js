@@ -6,9 +6,11 @@ export function PlusIcon() {
 export function SearchIcon() {
   return h('svg', { width: 16, height: 16, viewBox: '0 0 20 20', 'aria-hidden': true }, h('circle', { cx: 8.5, cy: 8.5, r: 5.5, stroke: 'currentColor', strokeWidth: 1.6, fill: 'none' }), h('path', { d: 'M13 13l4 4', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' }))
 }
-export function SidebarIcon() {
-  return h('svg', { width: 16, height: 16, viewBox: '0 0 20 20', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, 'aria-hidden': true },
-    h('rect', { x: 3, y: 4, width: 14, height: 12, rx: 2.5 }), h('path', { d: 'M8 4v12' }))
+export function SidebarIcon({ collapsed = false } = {}) {
+  return h('svg', { width: 16, height: 16, viewBox: '0 0 20 20', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+    h('rect', { x: 2.5, y: 3.5, width: 15, height: 13, rx: 2.5 }),
+    h('path', { d: collapsed ? 'M6.5 3.5v13' : 'M8 3.5v13' }),
+    h('path', { d: collapsed ? 'M10.75 7.75L13 10l-2.25 2.25' : 'M14 7.75L11.75 10 14 12.25' }))
 }
 export function PeopleIcon() {
   return h('svg', { width: 15, height: 15, viewBox: '0 0 20 20', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', 'aria-hidden': true },
