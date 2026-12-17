@@ -7,8 +7,7 @@ import { isMainOf, sectionCollapsed } from './sources.js'
 import { currentPart, previewOf, relativeShort } from './text.js'
 import { activityTime, reorderIdList } from '../shared/conversation-order.js'
 import { orderedTeamEntries } from './sidebar-order.js'
-import { PlusIcon, SearchIcon, SidebarIcon, GaugeIcon, ClockIcon, GearIcon, PinMarkIcon, ConnectorIcon, PlugIcon, SwitchIcon, CloudDownloadIcon, SignInIcon, SignOutIcon, SlidersIcon, ChevronRightIcon, DotsIcon, FolderIcon, CompassIcon, MonitorIcon, PersonIcon, SideIcon } from './icons.js'
-import { getLobsterBridge, isLobsterEmbedded, normalizeAccountSnapshot, readSyncLobsterUiConfig } from './lobster-embed.js'
+import { PlusIcon, SearchIcon, SidebarIcon, GaugeIcon, ClockIcon, GearIcon, PinMarkIcon, ConnectorIcon, PlugIcon, SwitchIcon, CloudDownloadIcon, SignInIcon, SignOutIcon, SlidersIcon, ChevronRightIcon, DotsIcon, FolderIcon } from './icons.js'
 import { lookOf, MAIN_LOOK } from './characters.js'
 import { botState, lastTurnFailed, latestTurnOf, BotMark, BotAvatar, RoomAvatar } from './mark.js'
 export { botPendingOf } from './mark.js'
@@ -764,7 +763,7 @@ function TitleToggle({ hidden, mode, onToggle }) {
   const label = t(hidden ? 'Expand sidebar' : 'Collapse sidebar')
   return createPortal(h('button', {
     type: 'button', className: titlebar ? 'bt-title-toggle' : 'bt-round bt-title-toggle', 'data-left': mode, 'aria-label': label, title: label, onClick: onToggle,
-  }, h(SidebarIcon, { collapsed: hidden })), document.body)
+  }, h(SidebarIcon)), document.body)
 }
 
 // The Bot-API-down hint cannot send the user to Settings → Feedback: its
@@ -1506,39 +1505,27 @@ export function TeamSidebar(props) {
     document.addEventListener('keydown', onKey, true)
     return () => document.removeEventListener('keydown', onKey, true)
   }, [])
-  const lobsterBridge = getLobsterBridge()
-  const showMyFiles = Boolean(lobsterBridge && typeof lobsterBridge.openPanel === 'function')
-  const openMyFiles = () => { void Promise.resolve(lobsterBridge?.openPanel?.('library')).catch(() => {}) }
   const top = wideContent
     ? h('div', { className: 'bt-side-top' },
-        lobsterBridge ? null : h('span', { className: 'bt-brand' }, h(BrandName)),
+        h('span', { className: 'bt-brand' }, h(BrandName)),
         h(UpdateButton, { useUpdate: props.useUpdate, actions }),
         h('button', { type: 'button', className: 'bt-round', 'aria-label': t('Search'), title: t('Search'), onClick: () => actions.openPalette() }, h(SearchIcon)),
-        showMyFiles ? h('button', { type: 'button', className: 'bt-round', 'aria-label': t('My Files'), title: t('My Files'), onClick: openMyFiles }, h(FolderIcon)) : null,
         h(InboxEntry, { roster, open: inboxOpen, actions: rowActions }),
         h('button', { type: 'button', className: 'bt-round', 'aria-label': t('New…'), title: t('New…'), onClick: () => actions.openNewChat('new') }, h(PlusIcon)),
-        h('button', { type: 'button', className: 'bt-round bt-side-collapse', 'aria-label': t('Collapse sidebar'), title: t('Collapse sidebar'), onClick: onToggle }, h(SidebarIcon, { collapsed: false })))
+        h('button', { type: 'button', className: 'bt-round bt-side-collapse', 'aria-label': t('Collapse sidebar'), title: t('Collapse sidebar'), onClick: onToggle }, h(SidebarIcon)))
     : h('div', { className: 'bt-rail-top' },
         h(UpdateButton, { useUpdate: props.useUpdate, actions }),
-        h('button', { type: 'button', className: 'bt-round bt-side-collapse', 'aria-label': t('Collapse sidebar'), title: t('Collapse sidebar'), onClick: onToggle }, h(SidebarIcon, { collapsed: false })),
+        h('button', { type: 'button', className: 'bt-round bt-side-collapse', 'aria-label': t('Collapse sidebar'), title: t('Collapse sidebar'), onClick: onToggle }, h(SidebarIcon)),
         main ? h(BotRow, { ...rowProps, bot: main, marked: markedUnread[main.id] === true }) : roster.ready ? null : bootFailed ? h(BootFailed, { actions }) : h('div', { className: 'bt-hint' }, t('Setting up your Main Bot…')),
         h('span', { className: 'bt-rail-sep', 'aria-hidden': true }))
   // The foot stands in for the shell's hidden footer: the account avatar, and on
   // the rail the inbox and new-chat buttons above it.
   const foot = wideContent
-    ? h('div', { className: 'bt-leftcol-foot' },
-        lobsterBridge
-          ? h(LobsterAccountLauncher, { actions })
-          : h(AccountLauncher, { seat: false, roster, actions }),
-        h(PluginsButton, { actions }),
-        props.renderFooterActions?.(wideContent))
+    ? h('div', { className: 'bt-leftcol-foot' }, h(AccountLauncher, { seat: false, roster, actions }), h(PluginsButton, { actions }), props.renderFooterActions?.(wideContent))
     : h('div', { className: 'bt-leftcol-foot bt-leftcol-foot-rail' },
-        showMyFiles ? h('button', { type: 'button', className: 'bt-round', 'aria-label': t('My Files'), title: t('My Files'), onClick: openMyFiles }, h(FolderIcon)) : null,
         h(InboxEntry, { roster, open: inboxOpen, rail: true, actions: rowActions }),
         h('button', { type: 'button', className: 'bt-round', 'aria-label': t('New…'), title: t('New…'), onClick: () => actions.openNewChat('new') }, h(PlusIcon)),
-        lobsterBridge
-          ? h(LobsterAccountLauncher, { actions })
-          : h(AccountLauncher, { seat: false, roster, actions }),
+        h(AccountLauncher, { seat: false, roster, actions }),
         h(PluginsButton, { actions }),
         props.renderFooterActions?.(wideContent))
   const hasSections = sections.length > 0
@@ -1826,50 +1813,24 @@ export function AccountLauncher({ seat = true, settingsOpen, openSettings: seatO
     setSignOutError('')
     setBusy(false)
   }, [open])
-  const lobsterBridge = getLobsterBridge()
-  const lobsterConfig = readSyncLobsterUiConfig()
   const openModels = actions.openModels
-  const groups = lobsterConfig.embedded
-    ? [
-        [
-          typeof lobsterBridge?.openPanel === 'function'
-            ? [t('Skills & Connectors'), PlugIcon, () => lobsterBridge.openPanel('skillsAndConnectors')]
-            : null,
-          typeof lobsterBridge?.openPanel === 'function'
-            ? [t('Experts Plaza'), CompassIcon, () => lobsterBridge.openPanel('experts')]
-            : null,
-          [t('Scheduled tasks'), ClockIcon, () => (typeof lobsterBridge?.openLobsterSettings === 'function'
-            ? lobsterBridge.openLobsterSettings('dsBotSchedules')
-            : actions.openSettings('schedules'))],
-          typeof lobsterBridge?.openLobsterSettings === 'function'
-            ? [t('Desktop companion'), MonitorIcon, () => lobsterBridge.openLobsterSettings('desktopCompanion')]
-            : null,
-          [t('Settings'), GearIcon, () => (typeof lobsterBridge?.openLobsterSettings === 'function'
-            ? lobsterBridge.openLobsterSettings('general')
-            : actions.openSettings('bots'))],
-        ].filter(Boolean),
-      ].filter(group => group.length > 0)
-    : [
-        [
-          [t('Usage'), GaugeIcon, () => actions.openSettings('usage')],
-          openModels ? [t('Models and API keys'), SlidersIcon, () => openModels()] : null,
-          [t('Connectors'), ConnectorIcon, () => actions.openConnectors()],
-          [t('Scheduled tasks'), ClockIcon, () => (typeof actions.selectPanel === 'function' ? actions.selectPanel('schedules') : actions.openSettings('schedules'))],
-          [t('Settings'), GearIcon, () => actions.openSettings('overview')],
-        ].filter(Boolean),
-        !lobsterConfig.hideClassicMode && typeof actions.setSurface === 'function'
-          ? [[t('Classic Agent mode'), SwitchIcon, () => actions.setSurface('agent')]]
-          : null,
-      ].filter(Boolean)
-  if (!lobsterConfig.embedded && !lobsterConfig.hideAccountLogin) {
-    if (hasCloudAuth) {
-      if (cloudSignedIn) groups.push([[t('Sign out'), SignOutIcon, askCloudSignOut, cloudLabel || undefined, true]])
-      else if (typeof actions.openSettings === 'function') groups.push([[t('Sign in to DS Bot'), SignInIcon, () => actions.openSettings('account')]])
-    } else if (signedIn) {
-      groups.push([[accountT('signOut'), SignOutIcon, askSignOut, undefined, true]])
-    } else if (signedOut) {
-      groups.push([[t('Sign in to DeepSeek'), SignInIcon, () => actions.signIn()]])
-    }
+  const groups = [
+    [
+      [t('Usage'), GaugeIcon, () => actions.openSettings('usage')],
+      openModels ? [t('Models and API keys'), SlidersIcon, () => openModels()] : null,
+      [t('Connectors'), ConnectorIcon, () => actions.openConnectors()],
+      [t('Scheduled tasks'), ClockIcon, () => (typeof actions.selectPanel === 'function' ? actions.selectPanel('schedules') : actions.openSettings('schedules'))],
+      [t('Settings'), GearIcon, () => actions.openSettings('overview')],
+    ].filter(Boolean),
+    typeof actions.setSurface === 'function' ? [[t('Classic Agent mode'), SwitchIcon, () => actions.setSurface('agent')]] : null,
+  ].filter(Boolean)
+  if (hasCloudAuth) {
+    if (cloudSignedIn) groups.push([[t('Sign out'), SignOutIcon, askCloudSignOut, cloudLabel || undefined, true]])
+    else if (typeof actions.openSettings === 'function') groups.push([[t('Sign in to DS Bot'), SignInIcon, () => actions.openSettings('account')]])
+  } else if (signedIn) {
+    groups.push([[accountT('signOut'), SignOutIcon, askSignOut, undefined, true]])
+  } else if (signedOut) {
+    groups.push([[t('Sign in to DeepSeek'), SignInIcon, () => actions.signIn()]])
   }
   const confirmLabel = confirm === 'cloud' ? t('Sign out') : accountT('signOut')
   const confirmText = confirm === 'cloud'
@@ -2074,198 +2035,11 @@ function useLandOnMainBot(roster, useSessions, actions) {
   }, [plan.key, canLand, canOpenSession])
 }
 
-// Unified host enterprise account & settings launcher in LobsterAI embedded mode.
-// Consolidates enterprise account actions and workspace/settings entries into one avatar menu.
-function LobsterAccountLauncher({ actions }) {
-  const bridge = getLobsterBridge()
-  const [account, setAccount] = useState(null)
-  const [open, setOpen] = useState(false)
-  const [switching, setSwitching] = useState(false)
-  const [box, setBox] = useState(null)
-  const button = useRef(null)
-  const menuRef = useRef(null)
-  const tick = useViewport(open)
-
-  useEffect(() => {
-    if (!bridge) return undefined
-    let active = true
-    const apply = (raw) => {
-      if (!active) return
-      setAccount(normalizeAccountSnapshot(raw))
-    }
-    if (typeof bridge.getAccountSnapshot === 'function') {
-      void Promise.resolve(bridge.getAccountSnapshot()).then(apply).catch(() => {})
-    }
-    const off = typeof bridge.onAccountChanged === 'function' ? bridge.onAccountChanged(apply) : null
-    return () => {
-      active = false
-      if (typeof off === 'function') off()
-    }
-  }, [bridge])
-
-  useEscape(() => { setOpen(false); setSwitching(false); button.current?.focus() }, open, { priority: ESCAPE_PRIORITY.MENU })
-  useEffect(() => {
-    if (!open) { setSwitching(false); return undefined }
-    const onDown = (event) => {
-      if (event.target instanceof Element && (event.target.closest('.bt-lobster-account-menu') || button.current?.contains(event.target))) return
-      setOpen(false)
-    }
-    const onKey = (event) => {
-      stepMenuFocus(menuRef.current, event, button.current)
-    }
-    window.addEventListener('mousedown', onDown)
-    window.addEventListener('keydown', onKey, true)
-    return () => { window.removeEventListener('mousedown', onDown); window.removeEventListener('keydown', onKey, true) }
-  }, [open])
-
-  const anchor = () => {
-    const rect = button.current?.getBoundingClientRect()
-    if (rect) setBox({ left: rect.left, bottom: viewBottom() - rect.top + 6 })
-  }
-  useLayoutEffect(() => { if (open) anchor() }, [open, tick])
-
-  if (!bridge) return null
-
-  const invoke = (action, enterpriseId) => {
-    setOpen(false)
-    setSwitching(false)
-    void Promise.resolve(bridge.invokeAccountAction?.({ action, ...(enterpriseId ? { enterpriseId } : {}) })).catch(() => {})
-  }
-
-  const runMenuAction = (fn) => {
-    setOpen(false)
-    setSwitching(false)
-    try {
-      void Promise.resolve(fn()).catch(error => actions?.reportError?.(error, 'menu'))
-    } catch (error) {
-      actions?.reportError?.(error, 'menu')
-    }
-  }
-
-  const workspaceItems = [
-    typeof bridge.openPanel === 'function'
-      ? [t('Skills & Connectors'), PlugIcon, () => bridge.openPanel('skillsAndConnectors')]
-      : null,
-    typeof bridge.openPanel === 'function'
-      ? [t('Experts Plaza'), CompassIcon, () => bridge.openPanel('experts')]
-      : null,
-    [t('Scheduled tasks'), ClockIcon, () => (typeof bridge.openLobsterSettings === 'function'
-      ? bridge.openLobsterSettings('dsBotSchedules')
-      : actions?.openSettings?.('schedules'))],
-    typeof bridge.openLobsterSettings === 'function'
-      ? [t('Desktop companion'), MonitorIcon, () => bridge.openLobsterSettings('desktopCompanion')]
-      : null,
-    [t('Settings'), GearIcon, () => (typeof bridge.openLobsterSettings === 'function'
-      ? bridge.openLobsterSettings('general')
-      : actions?.openSettings?.('bots'))],
-  ].filter(Boolean)
-
-  const hasAccountActions = Boolean(
-    account?.isLoggedIn
-    && (account.canSwitchEnterprise || account.canOpenAdminConsole || account.canPurchasePlan || account.canOpenUsage),
-  )
-
-  const label = account?.isLoggedIn
-    ? (account.enterpriseName || account.displayName || t('Account'))
-    : t('Account')
-  const initial = (account?.displayName || account?.enterpriseName || 'U').slice(0, 1).toUpperCase()
-
-  return h(Fragment, null,
-    h('button', {
-      ref: button,
-      type: 'button',
-      className: 'bt-account bt-lobster-account-btn',
-      'aria-label': label,
-      title: label,
-      'aria-haspopup': 'menu',
-      'aria-expanded': open,
-      onClick: () => { if (!open) anchor(); setOpen(value => !value) },
-    },
-      account?.avatarUrl
-        ? h('img', { className: 'bt-lobster-account-ava', src: account.avatarUrl, alt: '' })
-        : h('span', { className: 'bt-you bt-lobster-account-initial', 'aria-hidden': true }, account?.isLoggedIn ? initial : h(PersonIcon))),
-    open && box ? createPortal(h('div', {
-      ref: menuRef,
-      className: 'bt-menu bt-menu-up bt-account-menu bt-lobster-account-menu',
-      role: 'menu',
-      'aria-label': t('Account'),
-      style: box,
-    },
-      account?.isLoggedIn
-        ? h(Fragment, null,
-            h('div', { className: 'bt-lobster-account-head' },
-              account.avatarUrl
-                ? h('img', { className: 'bt-lobster-account-head-ava', src: account.avatarUrl, alt: '' })
-                : h('span', { className: 'bt-lobster-account-head-ava bt-lobster-account-initial' }, initial),
-              h('div', { className: 'bt-lobster-account-meta' },
-                h('div', { className: 'bt-lobster-account-org' }, account.enterpriseName || account.displayName || t('Account')),
-                h('div', { className: 'bt-lobster-account-sub' },
-                  account.enterpriseName && account.displayName ? h('span', null, account.displayName) : null,
-                  account.roleLabel ? h('span', { className: 'bt-lobster-role-pill' }, account.roleLabel) : null))),
-            account.creditsLabel ? h('div', { className: 'bt-lobster-credits-row' },
-              h('span', { className: 'bt-lobster-credits-key' }, t('My Credits')),
-              h('span', { className: 'bt-lobster-credits-val' }, account.creditsLabel)) : null,
-            hasAccountActions ? h('div', { className: 'bt-menu-sep', role: 'separator' }) : null,
-            account.canSwitchEnterprise
-              ? h(Fragment, null,
-                  h('button', { type: 'button', role: 'menuitem', onClick: () => setSwitching(v => !v) },
-                    h(SwitchIcon),
-                    h('span', { className: 'bt-menu-label' }, t('Switch enterprise')),
-                    h(ChevronRightIcon)),
-                  switching ? h('div', { className: 'bt-lobster-ent-list' },
-                    account.enterprises.map(ent => h('button', {
-                      key: ent.id,
-                      type: 'button',
-                      role: 'menuitem',
-                      className: ent.active ? 'bt-lobster-ent-active' : undefined,
-                      disabled: ent.active,
-                      onClick: () => invoke('switchEnterprise', ent.id),
-                    }, h('span', { className: 'bt-menu-label' }, ent.name), ent.active ? h('span', { className: 'bt-menu-hint' }, '✓') : null))) : null)
-              : null,
-            account.canOpenAdminConsole
-              ? h('button', { type: 'button', role: 'menuitem', onClick: () => invoke('openAdminConsole') },
-                  h(SlidersIcon), h('span', { className: 'bt-menu-label' }, t('Team admin console')), h(ChevronRightIcon))
-              : null,
-            account.canPurchasePlan
-              ? h('button', { type: 'button', role: 'menuitem', onClick: () => invoke('purchasePlan') },
-                  h(CloudDownloadIcon), h('span', { className: 'bt-menu-label' }, t('Purchase plan')))
-              : null,
-            account.canOpenUsage
-              ? h('button', { type: 'button', role: 'menuitem', onClick: () => invoke('openUsage') },
-                  h(GaugeIcon), h('span', { className: 'bt-menu-label' }, t('Usage overview')))
-              : null,
-            workspaceItems.length > 0 ? h('div', { className: 'bt-menu-sep', role: 'separator' }) : null,
-            workspaceItems.map(([itemLabel, Icon, run]) => h('button', {
-              key: itemLabel,
-              type: 'button',
-              role: 'menuitem',
-              onClick: () => runMenuAction(run),
-            }, h(Icon), h('span', { className: 'bt-menu-label' }, itemLabel))),
-            h('div', { className: 'bt-menu-sep', role: 'separator' }),
-            h('button', { type: 'button', role: 'menuitem', onClick: () => invoke('openFeedback') },
-              h(SideIcon), h('span', { className: 'bt-menu-label' }, t('Feedback'))),
-            h('button', { type: 'button', role: 'menuitem', onClick: () => invoke('logout') },
-              h(SignOutIcon), h('span', { className: 'bt-menu-label' }, t('Sign out'))))
-        : h(Fragment, null,
-            h('button', { type: 'button', role: 'menuitem', onClick: () => invoke('login') },
-              h(SignInIcon), h('span', { className: 'bt-menu-label' }, t('Sign in'))),
-            workspaceItems.length > 0 ? h('div', { className: 'bt-menu-sep', role: 'separator' }) : null,
-            workspaceItems.map(([itemLabel, Icon, run]) => h('button', {
-              key: itemLabel,
-              type: 'button',
-              role: 'menuitem',
-              onClick: () => runMenuAction(run),
-            }, h(Icon), h('span', { className: 'bt-menu-label' }, itemLabel))),
-            h('div', { className: 'bt-menu-sep', role: 'separator' }),
-            h('button', { type: 'button', role: 'menuitem', onClick: () => invoke('openFeedback') },
-              h(SideIcon), h('span', { className: 'bt-menu-label' }, t('Feedback'))))), document.body) : null)
-}
-
 // The Plugins icon beside the foot's account gear: it opens the shell's plugin
 // manager panel. Wherever that panel's navigation face is absent — such as a
 // profile the peer may not list bundles in — nothing renders.
 export function PluginsButton({ actions }) {
-  if (isLobsterEmbedded() || !actions.hasPlugins?.()) return null
+  if (!actions.hasPlugins?.()) return null
   return h('button', { type: 'button', className: 'bt-account', 'aria-label': t('Plugins'), title: t('Plugins'), onClick: () => actions.openPlugins() },
     h('span', { className: 'bt-you', 'aria-hidden': true }, h(PlugIcon)))
 }

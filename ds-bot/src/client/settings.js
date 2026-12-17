@@ -27,7 +27,6 @@ import { PREFERENCE_ITEMS, SettingsPreferences } from './settings-preferences.js
 import { isShortcutRecording } from './shortcuts-model.js'
 import { isImeComposing } from './enter-key.js'
 import { closeActiveQuotaPopover, warmClientQuotas } from './quota-strip.js'
-import { getLobsterBridge, isLobsterSettingsPaneMode, readSyncLobsterUiConfig } from './lobster-embed.js'
 import {
   AboutPage,
   ApiPage,
@@ -635,10 +634,6 @@ export function SettingsDialog({ page, id, roster, actions: hostActions, useUpda
   useLayoutEffect(() => { if (leaving) transition.cancel() }, [leaving, transition])
   const update = useUpdate?.(value => value) ?? {}
   const close = useCallback(() => {
-    if (isLobsterSettingsPaneMode()) {
-      void Promise.resolve(getLobsterBridge()?.closeSettingsPane?.()).catch(() => {})
-      return
-    }
     if (tourRef.current?.mode === 'full') markTourSeen()
     transition.cancel()
     actions.closeSettings()
@@ -713,10 +708,7 @@ export function SettingsDialog({ page, id, roster, actions: hostActions, useUpda
   const hasWebSearch = hasSection(dsh, 'web-search')
   const hasEngineDiagnostics = hasSection(dsh, 'engine-diagnostics')
   const ownWindow = dsh?.ownWindow ?? (dsh === undefined)
-  const lobsterConfig = readSyncLobsterUiConfig()
-  const hiddenLobsterPages = new Set(lobsterConfig.hiddenSettingsPages)
-  const pageAvailable = key => !(lobsterConfig.embedded && hiddenLobsterPages.has(key))
-    && (key !== 'models' || actions.providers !== undefined)
+  const pageAvailable = key => (key !== 'models' || actions.providers !== undefined)
     && (key !== 'deepseek-services' || actions.deepseekServices !== undefined)
     && (key !== 'account' || hasAnyAccount)
     && (key !== 'web-search' || hasWebSearch)
@@ -769,9 +761,7 @@ export function SettingsDialog({ page, id, roster, actions: hostActions, useUpda
   const atHome = shown === 'overview'
   const label = section ? section.label : creatingBot ? t('New Bot') : enginePlugins ? t('Engine plugins') : atHome && narrowNav ? t('Settings') : t(activeGroup.label)
   // Phone width: the rail hides and Overview lists the pages, so each page leads back there.
-  // In LobsterAI embedded pane-only mode, the host Settings sidebar owns top-level navigation.
-  const paneOnly = isLobsterSettingsPaneMode()
-  const back = bot || creatingBot ? t('Back to Bots') : room ? t('Back to group chats') : usageFocus ? t('All usage') : providerRoute ? t('Back to models') : enginePlugins ? t('Back to Plugins') : !paneOnly && narrowNav && !atHome ? t('Settings') : null
+  const back = bot || creatingBot ? t('Back to Bots') : room ? t('Back to group chats') : usageFocus ? t('All usage') : providerRoute ? t('Back to models') : enginePlugins ? t('Back to Plugins') : narrowNav && !atHome ? t('Settings') : null
   const goBack = () => {
     pendingSettingRef.current = null
     clearSearchHighlight()

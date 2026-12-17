@@ -70,7 +70,7 @@ test('every character at rest matches its flat art, so the live layer takes over
 })
 
 test('a turned character keeps a closed outline, hides an eye that goes round the back, and keeps holes open', () => {
-  const rig = rigFor('octopus', SHAPES.octopus)
+  const rig = rigFor('bear', SHAPES.bear)
   const back = shapesOf(rig, { ...REST, yaw: 180 })
   assert.equal(back.eyes.length, 0)
   assert.ok(back.body.length >= 1)
@@ -460,8 +460,8 @@ test('a spin throws confetti that stays on the canvas; a bounce and reduced effe
     set: (target, key, value) => { target[key] = value; return true },
   })
   const shapes = shapesOf(rigFor('whale', SHAPES.whale), REST)
-  const decal = { fill: '#fff', opacity: 1, count: 1, points: new Float32Array([40, 40, 60, 40, 60, 60, 40, 60]), ends: new Int32Array([8]) }
-  drawShapes(order, { ...shapes, paints: [decal], accent: { kind: 'confetti', t: 0.3, bursts: [{ at: 0, seed }] } }, '#000', ['#111'])
+  assert.ok(shapes.paints.some(paint => paint.count > 0), 'the whale has its belly')
+  drawShapes(order, { ...shapes, accent: { kind: 'confetti', t: 0.3, bursts: [{ at: 0, seed }] } }, '#000', ['#111'])
   const confetti = steps.filter(step => step.startsWith('fillRect') || step.startsWith('stroke'))
   assert.ok(confetti.length > 0 && confetti.every(step => step.endsWith('destination-over')), 'confetti goes behind')
   assert.ok(steps.lastIndexOf('fill:source-atop') < steps.indexOf(confetti[0]), 'after the decals')
@@ -490,8 +490,9 @@ function travel(id, state, size, seconds, { resting = false, tier = 'normal', ef
 }
 
 test('what a Bot is doing shows in its motion down to an 18px mark, also while the window rests', () => {
-  // Guard with compact ocean shapes across every active motion state.
-  for (const id of ['turtle', 'puffer', 'seal']) {
+  // All 20 characters pass; these three move least (acorn thinking 1.18 px, puppy in the
+  // background 1.19 px, bear waiting 1.27 px), so they guard the rest.
+  for (const id of ['acorn', 'puppy', 'bear']) {
     for (const state of ['thinking', 'searching', 'working', 'sending', 'relaying', 'waiting', 'background', 'alert', 'failed']) {
       const awake = travel(id, state, 18, 12)
       assert.ok(awake >= 1, `${id} ${state} at 18px moves ${awake.toFixed(2)}px`)

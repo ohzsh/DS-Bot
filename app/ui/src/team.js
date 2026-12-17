@@ -41,7 +41,6 @@ import { deepEqual } from '../../../ds-bot/src/client/sources.js'
 import { registry } from '../../../ds-bot/src/client/themes.js'
 import { openFeed } from './api.js'
 import { consumeInitialStatePrefetch } from './boot-prefetch.js'
-import { readSyncLobsterUiConfig } from '../../../ds-bot/src/client/lobster-embed.js'
 import { createClassicAdapter } from './classic-adapter.js'
 import { uploadAttachment as uploadAttachmentHttp } from './upload.js'
 import { createDesktopAccountBridge, publishDesktopAccountState, subscribeDesktopAccountState } from './deepseek-account.js'
@@ -698,11 +697,6 @@ export function createTeam({ onPluginsChange } = {}) {
     getActions: () => actions,
   })
 
-  const hideClassicMode = readSyncLobsterUiConfig().hideClassicMode
-  if (hideClassicMode && surface.getSnapshot().mode === 'agent') {
-    writeMode('bot')
-    surface.set({ mode: 'bot' })
-  }
   const actions = assembleTeamActions({
     call,
     after,
@@ -760,7 +754,7 @@ export function createTeam({ onPluginsChange } = {}) {
         })
       },
       openAgentSession: sessionId => classic.openAgentSession(sessionId),
-      ...(hideClassicMode ? {} : { setSurface: mode => classic.setSurface(mode) }),
+      setSurface: mode => classic.setSurface(mode),
       agent: classic.agent,
       selectPanel: (id, a) => {
         if (typeof id !== 'string' || id === '') return

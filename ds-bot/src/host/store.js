@@ -12,7 +12,6 @@ import { currentColor, headOf, normalize, unquote } from './text.js'
 import { isActiveTask } from './threads.js'
 import { AMBIGUOUS_OLD_ROUTES, legacyRoute } from './local-agents/engines.js'
 import { cleanSemver } from '../shared/semver.js'
-import { SHAPE_ALIASES } from '../shared/characters.js'
 
 // A table read that sees only the keys the table holds itself. Ids that come from
 // outside (a request body, a tool argument, a name a model gives) go through this, so
@@ -838,22 +837,6 @@ export function install(rt) {
       }
       state.whaleStored = true
       if (first !== undefined) migrated = true
-    }
-    // One-time ocean migration: if the team's first Main Bot carries a retired non-ocean
-    // shape (or DeepSeek-blue Chief lost its shape before ocean reset), restore the whale.
-    if (state.oceanWhaleMigrated !== true) {
-      const first = Object.values(state.bots).reduce((best, bot) => (best === undefined || (bot.createdAt ?? 0) < (best.createdAt ?? 0) ? bot : best), undefined)
-      if (first !== undefined && state.mainBotIds.includes(first.id) && !first.avatar?.image) {
-        const shape = first.avatar?.shape
-        const retiredShape = typeof shape === 'string' && Object.hasOwn(SHAPE_ALIASES, shape)
-        const missingChiefShape = !shape && first.color === 'deepseek'
-        if (retiredShape || missingChiefShape) {
-          first.avatar = { shape: 'whale' }
-          if (!first.color) first.color = 'deepseek'
-          state.oceanWhaleMigrated = true
-          migrated = true
-        }
-      }
     }
     if (Object.hasOwn(LEGACY_THEMES, state.prefs.theme ?? '')) {
       state.prefs.theme = LEGACY_THEMES[state.prefs.theme]

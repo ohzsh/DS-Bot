@@ -1116,11 +1116,11 @@ export const KO = {
   'Manage models': '모델 관리',
 
   // Shapes
-  Whale: '고래', Octopus: '문어', Starfish: '불가사리', Jellyfish: '해파리', Crab: '게',
-  Dolphin: '돌고래', Turtle: '바다거북', Puffer: '복어', Seal: '물범', Penguin: '펭귄',
-  Shark: '상어', Manta: '가오리', Squid: '오징어', Seahorse: '해마', Narwhal: '일각고래',
-  Scallop: '가리비', Fish: '물고기', Conch: '소라', Lobster: '랍스터', Coral: '산호',
-  Magnet: '자석', Ring: '링', Gem: '보석',
+  Whale: '고래', Star: '별', Moon: '달', Cloud: '구름', Spark: '불꽃', Bear: '곰', Puppy: '강아지',
+  Squircle: '둥근 사각형', Blossom: '꽃', Octopus: '문어',
+  Gumdrop: '젤리', Peanut: '땅콩', Saucer: '비행접시', Sprout: '새싹', Bunny: '토끼',
+  Kitty: '고양이', Beacon: '등대', Plus: '플러스', Magnet: '자석', Acorn: '도토리', Pebbles: '조약돌',
+  Ring: '링', Gem: '보석',
 
   // Colors
   Black: '검정', Brown: '갈색', Red: '빨강', Orange: '주황', Yellow: '노랑', Green: '초록', Cyan: '청록', Blue: '파랑',

@@ -14,7 +14,6 @@ import { BotAvatar } from './mark.js'
 import { Caret, useAnchoredMenu } from './model-menu.js'
 import { CheckIcon, ChatsIcon, ChevronLeftIcon, ChevronRightIcon } from './icons.js'
 import { hostText, t } from './i18n.js'
-import { getLobsterBridge } from './lobster-embed.js'
 
 // Brand marks where Simple Icons has one; the others get a plain monogram tile.
 const BRAND = { telegram: 'telegram', weixin: 'wechat', qq: 'qq', discord: 'discord', slack: 'slack' }
@@ -381,18 +380,7 @@ function PlatformTile({ platform, count, onOpen, disabled = false }) {
 export function ImPage({ roster, actions }) {
   const readOnly = Boolean(roster?.readOnly)
   const [view, setView] = useState(null)
-  const [activeLobsterIm, setActiveLobsterIm] = useState([])
   const { busy, error, run } = useRun()
-  useEffect(() => {
-    const bridge = getLobsterBridge()
-    if (!bridge || typeof bridge.listActiveImPlatforms !== 'function') return undefined
-    let live = true
-    void Promise.resolve(bridge.listActiveImPlatforms()).then((items) => {
-      if (!live || !Array.isArray(items)) return
-      setActiveLobsterIm(items.filter(item => typeof item === 'string' && item.trim() !== ''))
-    }).catch(() => {})
-    return () => { live = false }
-  }, [])
   const list = roster.im?.connections ?? []
   const statuses = roster.imStatus ?? {}
   const platforms = (roster.im?.platforms ?? []).map(platformOf)
@@ -404,10 +392,6 @@ export function ImPage({ roster, actions }) {
 
   const waiting = list.filter(conn => conn.requests.length > 0)
   return h('div', { className: 'bt-apps bt-im-page' },
-    activeLobsterIm.length > 0 ? h('div', { className: 'bt-lobster-banner bt-lobster-banner-warn', role: 'status' },
-      h('div', { className: 'bt-lobster-banner-copy' },
-        h('strong', null, t('Active IM channels in HBot')),
-        h('span', null, t('HBot already runs IM connections for: {platforms}. Avoid reusing the same bot token or credentials here to prevent duplicate replies or disconnects.', { platforms: activeLobsterIm.join(', ') })))) : null,
     error ? h('div', { className: 'bt-im-banner', role: 'alert' }, hostText(error)) : null,
     waiting.length > 0 ? h('section', { className: 'bt-set-section' },
       h('h3', null, t('Waiting for approval')),

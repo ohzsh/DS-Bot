@@ -23,7 +23,6 @@ import { allThemes, effectsOf, flatWidthOf, layoutOf, themeCss, themesOf, widthO
 import { appearanceCss, backgroundShown, effectiveBackground, onSafeAppearance, pictureUrl, safeAppearance, setPinnedPicture, watchSafeAppearance } from '../../../ds-bot/src/client/appearance.js'
 import { call } from '../../../ds-bot/src/client/api.js'
 import { readAppearance } from '../../../ds-bot/src/shared/appearance.js'
-import { applyLobsterCssVars, getLobsterBridge, mapHostLanguageToDsBot, mapHostThemeToDsBot, normalizeLobsterUiConfig, readSyncLobsterUiConfig } from '../../../ds-bot/src/client/lobster-embed.js'
 import { paintMode } from './mode.js'
 import { Chat } from './chat.js'
 import { ClassicGoalIslandPod } from './classic-goal-island.js'
@@ -110,7 +109,7 @@ const CLASSIC_BROWSER_OWNER = 'classic'
 // and light or dark here; in DSH those are DSH's settings (docs/plans/2026-11-21-appearance.md).
 // Reuses one persistent `<style>` element and diffs every body attribute/custom property
 // so roster ticks and chat switches with unchanged theme settings cause 0 style recalcs.
-function useTheme(prefs, chat, actions, registryVersion, hostThemeOverride = undefined) {
+function useTheme(prefs, chat, actions, registryVersion) {
   const [loaded, setLoaded] = useState(0)
   const [safe, setSafe] = useState(safeAppearance)
   const pictureOwnerRef = useRef(null)
@@ -193,7 +192,7 @@ function useTheme(prefs, chat, actions, registryVersion, hostThemeOverride = und
     setPinnedPicture(owner, pinnedPicture)
     return () => setPinnedPicture(owner, undefined)
   }, [pinnedPicture])
-  const mode = hostThemeOverride !== undefined ? hostThemeOverride : readAppearance(prefs?.appearance).mode
+  const mode = readAppearance(prefs?.appearance).mode
   useEffect(() => paintMode(mode), [mode])
 }
 
@@ -306,7 +305,7 @@ function ClassicTitleToggle({ hidden, onToggle }) {
     'aria-label': label,
     title: label,
     onClick: onToggle,
-  }, h(SidebarIcon, { collapsed: hidden })), document.body)
+  }, h(SidebarIcon)), document.body)
 }
 
 const noConn = () => null
@@ -398,66 +397,6 @@ export function App({ initialTeam } = {}) {
     if (surfaceMode === 'agent' && rosterReady) globalThis.dsBotApp?.ready?.()
   }, [surfaceMode, rosterReady])
   const [localeVersion, setLocaleVersion] = useState(0)
-  const [lobsterUiConfig, setLobsterUiConfig] = useState(() => readSyncLobsterUiConfig())
-  const [hostThemeOverride, setHostThemeOverride] = useState(undefined)
-  useEffect(() => {
-    const bridge = getLobsterBridge()
-    if (!bridge) return undefined
-    let active = true
-    let cleanupConfigVars = () => {}
-    let cleanupAppearanceVars = () => {}
-    if (typeof document !== 'undefined' && document.documentElement) {
-      document.documentElement.dataset.lobsterEmbedded = 'true'
-    }
-    const applyConfig = (rawConfig) => {
-      if (!active) return
-      const next = normalizeLobsterUiConfig(rawConfig, true)
-      setLobsterUiConfig(next)
-      cleanupConfigVars()
-      if (typeof document !== 'undefined' && document.documentElement) {
-        if (next.hideWindowFrameChrome) {
-          document.documentElement.dataset.lobsterHideChrome = 'true'
-        } else {
-          delete document.documentElement.dataset.lobsterHideChrome
-        }
-        cleanupConfigVars = applyLobsterCssVars(document.documentElement, next.customCssVars)
-      }
-    }
-    const applyAppearance = (appearance) => {
-      if (!active || !appearance || typeof appearance !== 'object') return
-      if (appearance.theme === 'dark' || appearance.theme === 'light' || appearance.theme === 'system') {
-        setHostThemeOverride(mapHostThemeToDsBot(appearance.theme))
-      }
-      const mappedLang = mapHostLanguageToDsBot(appearance.language)
-      if (mappedLang) {
-        getAppLocale()?.setLocale?.(mappedLang)
-      }
-      if (appearance.cssVars && typeof document !== 'undefined' && document.documentElement) {
-        cleanupAppearanceVars()
-        cleanupAppearanceVars = applyLobsterCssVars(document.documentElement, appearance.cssVars)
-      }
-    }
-    applyConfig(bridge.uiConfig)
-    if (typeof bridge.getUiConfig === 'function') {
-      void Promise.resolve(bridge.getUiConfig()).then(applyConfig).catch(() => {})
-    }
-    if (typeof bridge.getHostAppearance === 'function') {
-      void Promise.resolve(bridge.getHostAppearance()).then(applyAppearance).catch(() => {})
-    }
-    const offAppearance = typeof bridge.onHostAppearanceChange === 'function'
-      ? bridge.onHostAppearanceChange(applyAppearance)
-      : null
-    return () => {
-      active = false
-      if (typeof offAppearance === 'function') offAppearance()
-      cleanupAppearanceVars()
-      cleanupConfigVars()
-      if (typeof document !== 'undefined' && document.documentElement) {
-        delete document.documentElement.dataset.lobsterEmbedded
-        delete document.documentElement.dataset.lobsterHideChrome
-      }
-    }
-  }, [])
   useEffect(() => {
     const svc = getAppLocale()
     if (!svc?.subscribe) return undefined
@@ -1017,7 +956,7 @@ export function App({ initialTeam } = {}) {
     return row.displayTitle || row.title || ''
   })
   useWindowTitle(conversationTitleOf({ shown, chat, shownAgent, sessionTitle: shownSessionTitle }))
-  useTheme(prefs, chat, actions, registryVersion, lobsterUiConfig.embedded && lobsterUiConfig.syncHostAppearance ? hostThemeOverride : undefined)
+  useTheme(prefs, chat, actions, registryVersion)
   useMentions(bots, registryVersion)
   const closeOverlays = (error) => {
     actions.closeSettings()
@@ -1232,7 +1171,7 @@ export function App({ initialTeam } = {}) {
       ref: mobileMenuRef,
       type: 'button', className: 'dsb-mobile-menu', 'aria-label': t('Expand sidebar'), 'aria-expanded': false,
       onClick: openDrawer,
-    }, h(SidebarIcon, { collapsed: true })) : null,
+    }, h(SidebarIcon)) : null,
     sidebarPanel ? h(ChatErrorBoundary, { name: 'sidebar-panel', resetKey: sidebarPanel.key, variant: 'pane', actions },
       h(SidebarMainPanel, { entry: sidebarPanel, onClose: closeSidebarPanel })) : null,
     h('div', { className: 'dsb-conversation-seat', hidden: sidebarPanelOpen },
@@ -1272,7 +1211,7 @@ export function App({ initialTeam } = {}) {
         : (rosterReady ? h('div', { className: 'bt-empty' }, t('Setting up your Main Bot…')) : null)))),
   h(Contain, { onError: closeOverlays },
     h(Overlays, { ...views, workspace, dsh: dshBridge }),
-    lobsterUiConfig.hideAccountLogin ? null : h(DeepSeekSignIn, views),
+    h(DeepSeekSignIn, views),
     shortcutsOpen ? h(Suspense, { fallback: null }, h(LazyShortcutsDialog, {
       open: shortcutsOpen,
       enterToSend: sendsOnEnter(prefs),

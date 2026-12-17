@@ -259,19 +259,19 @@ function built(p, mark, limit = 4000) {
 
 test('a mark at rest draws nothing, builds no model, and stops asking for frames', () => {
   const p = page()
-  const mark = p.mount('jellyfish')
+  const mark = p.mount('gumdrop')
   assert.ok(settle(p) < 5, 'it stops at once')
   p.skip(10_000)
   assert.equal(p.asking, false)
   assert.equal(mark.rig, undefined, 'no model for a mark that never moved')
-  assert.equal(p.api.rigReady('jellyfish', p.api.SHAPES.jellyfish), false)
+  assert.equal(p.api.rigReady('gumdrop', p.api.SHAPES.gumdrop), false)
   assert.equal(p.drawn, 0)
   assert.equal(mark.host.dataset.live3d, undefined, 'the flat art shows')
 })
 
 test('a move waits for the model, plays from its start, and the clock stops once back at rest', () => {
   const p = page()
-  const mark = p.mount('jellyfish')
+  const mark = p.mount('gumdrop')
   settle(p)
   const before = mark.engine.time
   mark.update({ state: 'working' })
@@ -296,7 +296,7 @@ test('a move waits for the model, plays from its start, and the clock stops once
 
 test('a mark that appears in a state plays its opening move', () => {
   const p = page()
-  const mark = p.mount('jellyfish', { state: 'done' })
+  const mark = p.mount('gumdrop', { state: 'done' })
   assert.ok(mark.engine.clips.some(play => ['celebrate', 'nodHappy', 'hopHappy'].includes(play.name)), 'done opens with a celebration')
   assert.ok(built(p, mark))
   settle(p)
@@ -340,7 +340,7 @@ test('a page that is never idle still builds the model, a few steps per timeout'
 
 test('after REST_MS without input a petted mark finishes and holds still; input wakes it', () => {
   const p = page()
-  const mark = p.mount('jellyfish', { live: true })
+  const mark = p.mount('gumdrop', { live: true })
   mark.act(engine => engine.pet(true, 1))
   assert.ok(built(p, mark))
   // Between two nuzzles the mark waits on a short timer instead of a frame, so one look
@@ -358,7 +358,7 @@ test('after REST_MS without input a petted mark finishes and holds still; input 
 
 test('a lively mark dozes off after DOZE_MS and wakes on input', () => {
   const p = page({ motion: 'lively' })
-  const mark = p.mount('jellyfish', { live: true })
+  const mark = p.mount('gumdrop', { live: true })
   p.skip(p.api.DOZE_MS + 6_000)
   assert.equal(mark.engine.state, 'sleeping')
   p.win.dispatch('pointerdown')
@@ -367,20 +367,20 @@ test('a lively mark dozes off after DOZE_MS and wakes on input', () => {
 
 test('marks that come up after the window rested with none on screen start awake', () => {
   const p = page()
-  const mark = p.mount('jellyfish', { state: 'working' })
+  const mark = p.mount('gumdrop', { state: 'working' })
   assert.ok(built(p, mark))
   p.skip(31_000)
   assert.equal(mark.engine.resting, true)
   mark.destroy()
   // Someone opened the page again; no mark was there to hear it.
-  const next = p.mount('jellyfish', { state: 'working' })
+  const next = p.mount('gumdrop', { state: 'working' })
   assert.equal(next.engine.resting, false)
   assert.ok(p.asking, 'it moves')
 })
 
 test('with motion off, a face that switches in place is drawn, and so is the way back to rest', () => {
   const p = page({ effects: 'off' })
-  const mark = p.mount('jellyfish')
+  const mark = p.mount('gumdrop')
   settle(p)
   assert.equal(mark.rig, undefined)
   // Sending changes only the face: that is enough to need the model.
@@ -421,7 +421,7 @@ test('a mark that goes while its model is still being built leaves nothing runni
 
 test('a hidden page and a mark out of view are skipped', () => {
   const p = page()
-  const mark = p.mount('jellyfish', { state: 'working' })
+  const mark = p.mount('gumdrop', { state: 'working' })
   assert.ok(built(p, mark))
   p.hide(true)
   const time = mark.engine.time
@@ -437,7 +437,7 @@ test('a hidden page and a mark out of view are skipped', () => {
 
 test('reduced interface motion stops a running flourish and blinks, and the clock goes quiet', async () => {
   const p = page()
-  const mark = p.mount('jellyfish', { size: 64, state: 'thinking' })
+  const mark = p.mount('gumdrop', { size: 64, state: 'thinking' })
   assert.ok(built(p, mark))
   for (let i = 0; i < 60; i += 1) p.frame()
   assert.equal(mark.engine.frame.accent?.kind, 'dots')
@@ -451,7 +451,7 @@ test('reduced interface motion stops a running flourish and blinks, and the cloc
 
 test('a change on the body that no mark shows redraws nothing', async () => {
   const p = page()
-  const mark = p.mount('jellyfish', { state: 'working' })
+  const mark = p.mount('gumdrop', { state: 'working' })
   assert.ok(built(p, mark))
   mark.update({ state: 'idle' })
   settle(p)
@@ -470,8 +470,8 @@ test('a change on the body that no mark shows redraws nothing', async () => {
 test('the last mark going removes every listener, observer and timer, every time', () => {
   const p = page()
   for (let round = 0; round < 3; round += 1) {
-    const a = p.mount('jellyfish', { follow: true })
-    const b = p.mount('seal', { state: 'working' })
+    const a = p.mount('gumdrop', { follow: true })
+    const b = p.mount('bear', { state: 'working' })
     built(p, b)
     for (let i = 0; i < 5; i += 1) p.frame()
     a.destroy()
@@ -489,7 +489,7 @@ test('the last mark going removes every listener, observer and timer, every time
 test('idle LiveMark pauses rAF between sparse blinks and wakes on hover, state change, resize, and reduced-motion toggle', async () => {
   // Chip-sized lively mark only blinks when idle: pauses rAF between blinks, plays a brief burst on blink timer, then pauses again.
   const p = page({ motion: 'lively' })
-  const chip = p.mount('jellyfish', { size: 22, live: true, state: 'idle' })
+  const chip = p.mount('gumdrop', { size: 22, live: true, state: 'idle' })
   assert.ok(settle(p) < 5, 'idle chip stops rAF immediately before first blink')
   assert.equal(p.asking, false, 'no continuous rAF while waiting for next blink')
   assert.equal(p.timers, 2, 'only restTimer + sparse blink wake timer are active')
@@ -514,7 +514,7 @@ test('idle LiveMark pauses rAF between sparse blinks and wakes on hover, state c
 
   // No-op update with identical props does not wake rAF or redraw.
   const drawnBeforeNoop = p.drawn
-  chip.update({ look: { shape: 'jellyfish', color: 'blue' }, def: p.api.SHAPES.jellyfish, size: 22, live: true, state: 'idle', follow: false })
+  chip.update({ look: { shape: 'gumdrop', color: 'blue' }, def: p.api.SHAPES.gumdrop, size: 22, live: true, state: 'idle', follow: false })
   assert.equal(p.asking, false, 'unchanged update does not wake rAF')
   assert.equal(p.drawn, drawnBeforeNoop)
 
@@ -557,7 +557,7 @@ test('idle LiveMark pauses rAF between sparse blinks and wakes on hover, state c
 
 test('hidden page cancels pending rAF and blink timers immediately and ignores updates until visible', () => {
   const p = page({ motion: 'lively' })
-  const mark = p.mount('jellyfish', { size: 22, live: true, state: 'idle' })
+  const mark = p.mount('gumdrop', { size: 22, live: true, state: 'idle' })
   settle(p)
   assert.equal(p.asking, false)
   assert.equal(p.timers, 2, 'restTimer + blink timer scheduled while visible')
@@ -581,8 +581,8 @@ test('hidden page cancels pending rAF and blink timers immediately and ignores u
 
 test('an idle chip mark does not force extra rAF frames when another mark briefly wakes the clock', () => {
   const p = page({ motion: 'normal' })
-  const chip = p.mount('jellyfish', { size: 18, live: true, state: 'idle' })
-  const follower = p.mount('seal', { size: 36, live: true, state: 'idle', follow: true })
+  const chip = p.mount('gumdrop', { size: 18, live: true, state: 'idle' })
+  const follower = p.mount('bear', { size: 36, live: true, state: 'idle', follow: true })
   assert.ok(settle(p) < 5)
   assert.equal(p.asking, false)
   // One pointer move wakes the follower; once follower settles, the idle chip must not keep rAF alive.
