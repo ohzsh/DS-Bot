@@ -304,16 +304,16 @@ export function ProvidersPage({ actions, roster, Section }) {
   const lobsterBanner = lobsterBridge
     ? h('div', { className: 'bt-lobster-banner', role: 'status' },
         h('div', { className: 'bt-lobster-banner-copy' },
-          h('strong', null, t('Synced with LobsterAI models')),
+          h('strong', null, t('Synced with HBot models')),
           h('span', null, syncedModelCount > 0
-            ? t('{count} model(s) from LobsterAI are ready to use. You can also add extra providers below.', { count: syncedModelCount })
-            : t('Models configured in LobsterAI sync here automatically. You can also add extra providers below.'))),
+            ? t('{count} model(s) from HBot are ready to use. You can also add extra providers below.', { count: syncedModelCount })
+            : t('Models configured in HBot sync here automatically. You can also add extra providers below.'))),
         typeof lobsterBridge.openLobsterSettings === 'function'
           ? h('button', {
               type: 'button',
               className: 'bt-soft bt-soft-sm',
               onClick: () => { void Promise.resolve(lobsterBridge.openLobsterSettings('model')).catch(() => {}) },
-            }, t('Manage in LobsterAI'))
+            }, t('Manage in HBot'))
           : null)
     : null
   return [

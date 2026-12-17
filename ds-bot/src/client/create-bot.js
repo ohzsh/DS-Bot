@@ -155,7 +155,7 @@ export function CreateBot({ roster, actions, start, brief = '', onBack, canGoBac
     // The library is a block of its own under the look, not a part of the button row.
     library ? h(AvatarLibraryPanel, { actions, onPick: entry => { setImage(entry.image); setLibrary(false) } }) : null,
     lobsterAgents.length > 0 || typeof getLobsterBridge()?.openPanel === 'function' ? h('div', { className: 'bt-field bt-lobster-import' },
-      h('span', { className: 'bt-field-label' }, t('Import from LobsterAI experts')),
+      h('span', { className: 'bt-field-label' }, t('Import from HBot experts')),
       h('div', { className: 'bt-lobster-import-list' },
         lobsterAgents.map(agent => h('button', {
           key: agent.id,

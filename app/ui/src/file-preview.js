@@ -1595,7 +1595,7 @@ export function FilePreview({
       h('p', null, error),
       h('div', { className: 'dsb-pv-fallback-actions' },
         onRetry ? h('button', { type: 'button', className: 'bt-soft bt-soft-sm', onClick: onRetry }, t('Retry')) : null,
-        typeof onOpenInLobster === 'function' ? h('button', { type: 'button', className: 'bt-soft bt-soft-sm', onClick: onOpenInLobster }, h(OpenExternalSmallIcon), t('Open in LobsterAI')) : null,
+        typeof onOpenInLobster === 'function' ? h('button', { type: 'button', className: 'bt-soft bt-soft-sm', onClick: onOpenInLobster }, h(OpenExternalSmallIcon), t('Open in HBot')) : null,
         canOpenApp ? h('button', { type: 'button', className: 'bt-soft bt-soft-sm', onClick: triggerPrimaryOpen }, h(OpenExternalSmallIcon), t('Open in app')) : null,
         onRevealInFolder ? h('button', { type: 'button', className: 'bt-soft bt-soft-sm', onClick: onRevealInFolder }, h(FolderIcon), t('Show in folder')) : null))
   }
@@ -1709,9 +1709,9 @@ export function FilePreview({
       typeof onOpenInLobster === 'function' ? h('button', {
         type: 'button',
         className: 'bt-soft bt-soft-sm dsb-pv-sideapp-btn',
-        title: t('Open in LobsterAI'),
+        title: t('Open in HBot'),
         onClick: onOpenInLobster,
-      }, h(OpenExternalSmallIcon), t('Open in LobsterAI')) : null,
+      }, h(OpenExternalSmallIcon), t('Open in HBot')) : null,
       sideApp && typeof onOpenInSideApp === 'function' ? h('button', {
         type: 'button',
         className: 'bt-soft bt-soft-sm dsb-pv-sideapp-btn',
@@ -1919,7 +1919,7 @@ export function FilePreview({
                             : t('Binary file cannot be previewed as text')),
                       (typeof onOpenInLobster === 'function' || canOpenApp || typeof onRevealInFolder === 'function')
                         ? h('div', { className: 'dsb-pv-fallback-actions' },
-                          typeof onOpenInLobster === 'function' ? h('button', { type: 'button', className: 'bt-soft', onClick: onOpenInLobster }, h(OpenExternalSmallIcon), t('Open in LobsterAI')) : null,
+                          typeof onOpenInLobster === 'function' ? h('button', { type: 'button', className: 'bt-soft', onClick: onOpenInLobster }, h(OpenExternalSmallIcon), t('Open in HBot')) : null,
                           canOpenApp ? h('button', { type: 'button', className: 'bt-soft', onClick: triggerPrimaryOpen }, h(OpenExternalSmallIcon), t('Open in app')) : null,
                           typeof onRevealInFolder === 'function' ? h('button', { type: 'button', className: 'bt-soft', onClick: onRevealInFolder }, h(FolderIcon), t('Show in folder')) : null)
                         : null)))

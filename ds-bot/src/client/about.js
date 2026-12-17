@@ -139,7 +139,7 @@ export function AboutPage({ useUpdate, actions, run, Section, Row, Switch = null
     !hideStandaloneUpdater && repo ? h('p', { key: 'ask', className: 'bt-about-ask' }, t('If DS Bot helps you, a star on GitHub helps more people find it.')) : null,
     hideStandaloneUpdater
       ? h(Section, { key: 'updates', title: t('Updates'), settingId: 'about-updates' },
-          h(Row, { label: t('Managed by LobsterAI'), hint: t('Updates are delivered together with the LobsterAI desktop app.') }),
+          h(Row, { label: t('Managed by HBot'), hint: t('Updates are delivered together with the HBot desktop app.') }),
           dsh?.current ? h(Row, { label: 'DeepSeek Harness', hint: t('Version {version}', { version: dsh.current }) }) : null)
       : h(Section, { key: 'updates', title: t('Updates'), settingId: 'about-updates' },
       h(Row, { label: 'DS Bot', hint: ownRow?.hint ?? botHint(update) }, botControl, update.available && update.notesUrl ? h('a', linkProps(update.notesUrl), t("What's new")) : null),

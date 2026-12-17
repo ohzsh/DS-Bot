@@ -15,11 +15,15 @@ import {
   resolveAbsoluteFilePath,
   setLobsterSettingsPaneMode,
 } from '../src/client/lobster-embed.js'
+import { SidebarIcon } from '../src/client/icons.js'
 
 describe('LobsterAI Computer Use self-protection', () => {
   it('blocks LobsterAI bundle IDs, display names, and executable paths', () => {
     assert.equal(isProtectedApp({ id: 'com.lobsterai.app' }), true)
     assert.equal(isProtectedApp({ id: 'COM.HGJ.BOT' }), true)
+    assert.equal(isProtectedApp({ name: 'HBot' }), true)
+    assert.equal(isProtectedApp({ path: '/Applications/HBot.app' }), true)
+    assert.equal(isProtectedApp({ executablePath: 'C:\\Program Files\\HBot\\HBot.exe' }), true)
     assert.equal(isProtectedApp({ name: 'LobsterAI' }), true)
     assert.equal(isProtectedApp({ name: '海管家 Bot' }), true)
     assert.equal(isProtectedApp({ path: '/Applications/LobsterAI.app' }), true)
@@ -137,5 +141,18 @@ describe('LobsterAI embedded UI bridge helpers', () => {
     assert.equal(resolveAbsoluteFilePath('C:\\work\\proj', 'docs/a.xlsx'), 'C:\\work\\proj\\docs/a.xlsx')
     assert.equal(resolveAbsoluteFilePath('', 'plain.txt'), 'plain.txt')
     assert.equal(normalizeLobsterUiConfig({ hideSponsors: false }, true).hideSponsors, false)
+  })
+
+  it('renders paired expanded and collapsed sidebar toggle icons', () => {
+    const expanded = SidebarIcon({ collapsed: false })
+    const collapsed = SidebarIcon({ collapsed: true })
+    assert.equal(expanded.type, 'svg')
+    assert.equal(collapsed.type, 'svg')
+    const expandedChildren = expanded.props.children
+    const collapsedChildren = collapsed.props.children
+    assert.notEqual(JSON.stringify(expandedChildren), JSON.stringify(collapsedChildren))
+    const expandedPath = expandedChildren.find(el => el?.type === 'path')?.props?.d ?? ''
+    const collapsedPath = collapsedChildren.find(el => el?.type === 'path')?.props?.d ?? ''
+    assert.ok(expandedPath.length > 0 && collapsedPath.length > 0 && expandedPath !== collapsedPath)
   })
 })
